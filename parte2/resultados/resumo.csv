@@ -1,0 +1,9 @@
+sistema,teste,repeticoes,media_mb_s,desvio_mb_s,valores_mb_s
+ext4,"Escrita (Sequencial, blocos de 1 MB)",3,347.0,22.1,339.2 371.9 329.7
+ext4,"Leitura (Sequencial, blocos de 1 MB)",3,1499.9,387.4,1082.2 1570.0 1847.4
+ext4,"Escrita (Aleatório, blocos de 4 KB)",3,237.1,15.0,250.9 239.3 221.1
+ext4,"Leitura (Aleatório, blocos de 4 KB)",3,44.7,2.6,41.7 46.6 45.6
+ntfs,"Escrita (Sequencial, blocos de 1 MB)",3,75.1,16.9,85.7 84.0 55.6
+ntfs,"Leitura (Sequencial, blocos de 1 MB)",3,1794.0,11.8,1789.3 1785.2 1807.3
+ntfs,"Escrita (Aleatório, blocos de 4 KB)",3,59.2,18.0,67.4 38.5 71.7
+ntfs,"Leitura (Aleatório, blocos de 4 KB)",3,25.9,3.5,23.2 29.9 24.6

@@ -1,0 +1,1151 @@
+<!doctype html>
+<!-- Página de estudo do Trabalho 3 de Sistemas Operacionais. Explica tudo o que foi feito (8 slides sobre CephFS e BeeGFS, texto da Parte 1 e testes do IOZone com EXT4 e NTFS), com exemplos, perguntas prováveis e definição de cada termo ao passar o mouse. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trabalho 3 de SO explicado | Sistemas Operacionais</title>
+<style>
+:root { --ink: #1f2433; --muted: #5f6675; --paper: #fffdf7; --line: #1f2433; --coral: #ff6b57; --coral-bg: #ffe3dd; --sun: #ffc531; --sun-bg: #fff3c7; --teal: #15a39a; --teal-bg: #d4f3ef; --grape: #7b4fd6; --grape-bg: #e9dffb; --sky: #2f80ed; --sky-bg: #dbe9ff; --leaf: #2e9e4f; --leaf-bg: #dcf5e3; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+.wrap { max-width: 900px; margin: 0 auto; padding: 28px 18px 80px; }
+header { border: 2px solid var(--line); border-radius: 14px; padding: 22px 24px; background: #fff; box-shadow: 6px 6px 0 var(--teal); }
+h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 8px; }
+.lead { margin: 0; color: var(--muted); font-size: 1.05rem; }
+h2 { font-size: 1.6rem; margin: 40px 0 12px; line-height: 1.2; }
+h3 { font-size: 1.15rem; margin: 22px 0 6px; }
+p { margin: 0 0 12px; }
+.tag { display: inline-block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border: 2px solid var(--line); border-radius: 6px; padding: 2px 10px; margin: 0 6px 8px 0; background: #fff; }
+.tag.f1 { background: var(--sky-bg); }
+.tag.f2 { background: var(--teal-bg); }
+.tag.f3 { background: var(--grape-bg); }
+.card { border: 2px solid var(--line); border-radius: 12px; padding: 16px 18px; background: #fff; margin: 14px 0; overflow-x: auto; }
+.card.sun { background: var(--sun-bg); }
+.calc { font-family: Georgia, serif; font-size: 1.05rem; line-height: 1.4; background: var(--paper); border: 2px dashed var(--line); border-radius: 8px; padding: 8px 12px; margin: 6px 0; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; font-size: 0.95rem; }
+th, td { border: 2px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--sun-bg); }
+td.c { text-align: center; font-family: Georgia, serif; font-size: 1.02rem; }
+td.hit { background: var(--sun); font-weight: 800; }
+.ex { border: 3px solid var(--line); border-radius: 14px; background: #fff; margin: 30px 0; overflow: hidden; }
+.ex.f0 { box-shadow: 8px 8px 0 var(--sun); }
+.ex.f1 { box-shadow: 8px 8px 0 var(--sky); }
+.ex.f2 { box-shadow: 8px 8px 0 var(--teal); }
+.ex.f3 { box-shadow: 8px 8px 0 var(--grape); }
+.ex .head { padding: 14px 18px; border-bottom: 2px solid var(--line); }
+.ex.f0 .head { background: var(--sun-bg); }
+.ex.f1 .head { background: var(--sky-bg); }
+.ex.f2 .head { background: var(--teal-bg); }
+.ex.f3 .head { background: var(--grape-bg); }
+.ex .head h2 { margin: 0 0 6px; font-size: 1.35rem; }
+.ex blockquote { margin: 0; padding: 10px 14px; border-left: 6px solid var(--line); background: #fff; border-radius: 0 8px 8px 0; font-style: italic; }
+.body { padding: 14px 18px 18px; }
+.body ul { margin: 6px 0 10px; padding-left: 22px; }
+details { border-top: 2px solid var(--line); }
+summary { cursor: pointer; padding: 12px 18px; font-weight: 800; background: var(--sun-bg); list-style: none; }
+summary::before { content: "▸ "; }
+details[open] summary::before { content: "▾ "; }
+summary::-webkit-details-marker { display: none; }
+.q { border: 2px solid var(--line); border-radius: 10px; margin: 10px 0; overflow: hidden; }
+.q summary { font-weight: 700; padding: 10px 14px; }
+.q .ans, .q .why, .q .check { margin: 10px 14px 12px; }
+.read { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0 14px; }
+.read div { border: 2px solid var(--line); border-radius: 8px; padding: 8px 10px; background: var(--paper); font-size: 0.95rem; }
+.read b { font-family: Georgia, serif; font-size: 1.1rem; margin-right: 6px; }
+.why { border: 2px solid var(--line); border-left: 10px solid var(--sun); background: var(--sun-bg); border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+.ans { border: 2px solid var(--line); border-left: 10px solid var(--leaf); background: var(--leaf-bg); border-radius: 8px; padding: 10px 14px; margin: 12px 0 6px; font-weight: 600; }
+.check { border: 2px solid var(--line); border-left: 10px solid var(--coral); background: var(--coral-bg); border-radius: 8px; padding: 10px 14px; margin: 8px 0; }
+.say { border: 2px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 8px 0; background: var(--paper); }
+.say > b:first-child { color: var(--leaf); }
+.steps { counter-reset: s; padding: 0; margin: 10px 0; list-style: none; }
+.steps li { counter-increment: s; position: relative; padding: 6px 0 6px 44px; margin: 4px 0; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 6px; width: 30px; height: 30px; border: 2px solid var(--line); border-radius: 50%; background: var(--sun); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.9em; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+pre { background: var(--paper); border: 2px dashed var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 0.88rem; }
+pre code { border: 0; padding: 0; background: none; }
+.scroll { overflow-x: auto; }
+figure { margin: 14px 0; text-align: center; }
+figure img { max-width: 100%; height: auto; border: 2px solid var(--line); border-radius: 10px; background: #fff; }
+figcaption { font-size: 0.88rem; color: var(--muted); margin-top: 6px; }
+svg.diag { width: 100%; min-width: 600px; height: auto; display: block; margin: 10px 0; }
+ul.traps li { margin: 6px 0; }
+.figread { border: 2px solid var(--line); border-radius: 10px; background: var(--sky-bg); padding: 10px 14px; margin: -4px 0 16px; }
+.figread .steps { margin: 6px 0; }
+.figread .idea { margin: 4px 0 0; font-weight: 600; }
+.t { text-decoration: underline dotted 2px; text-underline-offset: 3px; cursor: help; }
+.t:focus { outline: 2px solid var(--sun); outline-offset: 2px; border-radius: 3px; }
+#tip { position: fixed; z-index: 20; max-width: min(340px, calc(100vw - 16px)); background: #fff; border: 2px solid var(--line); border-radius: 10px; box-shadow: 5px 5px 0 var(--sun); padding: 8px 12px; font-size: 0.92rem; line-height: 1.45; pointer-events: none; }
+#tip b { display: block; margin-bottom: 2px; }
+dl.glos { margin: 0; }
+dl.glos dt { font-weight: 800; margin-top: 10px; }
+dl.glos dd { margin: 2px 0 0; }
+footer { margin-top: 50px; font-size: 0.85rem; color: var(--muted); border-top: 2px solid var(--line); padding-top: 12px; }
+@media (max-width: 600px) { h1 { font-size: 1.6rem; } .calc { font-size: 1rem; } }
+h2, h3 { scroll-margin-top: 14px; }
+.toc h2 { margin-top: 30px; }
+.totop { position: fixed; right: 14px; bottom: 14px; z-index: 10; background: var(--sun); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; box-shadow: 3px 3px 0 var(--line); padding: 6px 12px; font-weight: 800; font-size: 0.9rem; text-decoration: none; }
+.toc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.toc-group { font-weight: 800; margin: 18px 0 8px; display: inline-block; border: 2px solid var(--line); border-radius: 8px; padding: 2px 10px; background: var(--sun-bg); }
+.toc-group.who-a { background: var(--coral-bg); }
+.toc-group.who-r { background: var(--leaf-bg); }
+.toc-item { position: relative; min-height: 128px; display: flex; flex-direction: column; gap: 4px; border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 12px 14px 12px 56px; box-shadow: 4px 4px 0 var(--sun); color: var(--ink); text-decoration: none; }
+.toc-item.f1 { box-shadow: 4px 4px 0 var(--sky); }
+.toc-item.f2 { box-shadow: 4px 4px 0 var(--teal); }
+.toc-item.f3 { box-shadow: 4px 4px 0 var(--grape); }
+.toc-item:hover, .toc-item:focus { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.toc-n { position: absolute; left: 12px; top: 12px; width: 32px; height: 32px; border: 2px solid var(--line); border-radius: 50%; background: var(--sun); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.toc-tags .tag { margin: 0 4px 0 0; font-size: 0.7rem; }
+.toc-main { font-weight: 800; font-size: 1.08rem; line-height: 1.25; }
+.toc-d { font-size: 0.9rem; color: var(--muted); line-height: 1.4; }
+@media (max-width: 600px) { .toc-grid { grid-template-columns: 1fr; } .toc-item { min-height: 0; } }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.split .card { margin: 0; }
+.split .card > b { display: block; font-size: 1.1rem; }
+.who-a { background: var(--coral-bg); }
+.who-r { background: var(--leaf-bg); }
+.tag.who-a { background: var(--coral-bg); }
+.tag.who-r { background: var(--leaf-bg); }
+.pass { font-style: italic; margin: 6px 0 0; }
+.handoff { border: 2px dashed var(--line); border-radius: 10px; background: var(--leaf-bg); padding: 8px 12px; margin: 30px 0 6px; }
+.page[hidden] { display: none; }
+.crumb { display: inline-block; margin-bottom: 4px; font-weight: 700; color: var(--ink); }
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 36px; }
+.pager a { display: block; border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 10px 14px; box-shadow: 4px 4px 0 var(--sun); color: var(--ink); text-decoration: none; font-weight: 800; }
+.pager a:hover, .pager a:focus { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+.pager a.next { text-align: right; }
+.pager small { display: block; font-weight: 400; color: var(--muted); }
+@media (max-width: 600px) { .pager { grid-template-columns: 1fr; } }
+.say .hl { margin: 6px 0 0; font-size: 1.05rem; }
+.say details.deep { margin-top: 10px; border-top: 2px dashed var(--line); padding-top: 8px; }
+.say details.deep summary { cursor: pointer; font-weight: 800; }
+.say details.deep ul { margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="page" id="p-home" data-title="Sumário">
+<header>
+<h1>Trabalho 3 de SO explicado do começo ao fim</h1>
+<p class="lead">Esta página reúne tudo o que fizemos no Trabalho 3 (os 8 slides e o texto sobre <span class="t">CephFS</span> e <span class="t">BeeGFS</span>, mais os testes do <span class="t">IOZone</span> com <span class="t">EXT4</span> e <span class="t">NTFS</span>). Passe o mouse sobre qualquer termo sublinhado com pontinhos para ver a definição. No celular, toque no termo. Cada bloco explica com um exemplo, e as perguntas prováveis ficam fechadas para você tentar responder antes de abrir.</p>
+<p class="lead">Cada cartão do sumário abre uma página só com aquele tópico. Se o assunto é novo para você, comece pela Base 1.</p>
+</header>
+
+<nav class="toc" id="sumario" aria-label="Sumário">
+<h2>Sumário</h2>
+<p class="toc-group">Comece pela base</p>
+<div class="toc-grid">
+<a class="toc-item f0" href="#p-base-1"><span class="toc-n">1</span><span class="toc-tags"><span class="tag f0">Base 1</span></span><span class="toc-main">Do disco ao sistema de arquivos</span><span class="toc-d">Blocos, arquivo, pasta, inode, montagem e journal.</span></a>
+<a class="toc-item f0" href="#p-base-2"><span class="toc-n">2</span><span class="toc-tags"><span class="tag f0">Base 2</span></span><span class="toc-main">Do computador à rede</span><span class="toc-d">Chamadas de sistema, cache, buffer, cliente, servidor e SAD.</span></a>
+</div>
+<p class="toc-group">Antes de começar</p>
+<div class="toc-grid">
+<a class="toc-item f0" href="#o-que-o-trabalho-pediu-e-onde-esta-cada"><span class="toc-n">3</span><span class="toc-tags"><span class="tag f0">Enunciado</span></span><span class="toc-main">O que o trabalho pediu</span><span class="toc-d">Cada exigência do enunciado e onde está a entrega.</span></a>
+<a class="toc-item f0" href="#a-ordem-da-fala"><span class="toc-n">4</span><span class="toc-tags"><span class="tag f0">Divisão</span></span><span class="toc-main">Quem apresenta cada slide</span><span class="toc-d">Amanda nos slides 1 a 4 e Rafaela nos slides 5 a 8.</span></a>
+</div>
+<p class="toc-group who-a">Amanda, slides 1 a 4</p>
+<div class="toc-grid">
+<a class="toc-item f0" href="#capa-e-roteiro"><span class="toc-n">5</span><span class="toc-tags"><span class="tag f0">Slide 1</span><span class="tag who-a">Amanda</span></span><span class="toc-main">Capa e roteiro</span><span class="toc-d">Tema, recorte e a ordem dos slides 2 a 8.</span></a>
+<a class="toc-item f0" href="#o-problema-que-os-dois-sistemas-resolvem"><span class="toc-n">6</span><span class="toc-tags"><span class="tag f0">Slide 2</span><span class="tag who-a">Amanda</span></span><span class="toc-main">O problema dos SADs</span><span class="toc-d">Metadados, cache, falha de disco e replicação.</span></a>
+<a class="toc-item f1" href="#cephfs"><span class="toc-n">7</span><span class="toc-tags"><span class="tag f1">Slide 3</span><span class="tag who-a">Amanda</span></span><span class="toc-main">CephFS: estrutura</span><span class="toc-d">RADOS, os quatro serviços e a Figura 1.</span></a>
+<a class="toc-item f1" href="#cephfs-do-arquivo-aos-discos"><span class="toc-n">8</span><span class="toc-tags"><span class="tag f1">Slide 4</span><span class="tag who-a">Amanda</span></span><span class="toc-main">CephFS: do arquivo aos discos</span><span class="toc-d">Inode, objetos, hash, PG e CRUSH na Figura 2.</span></a>
+</div>
+<p class="toc-group who-r">Rafaela, slides 5 a 8</p>
+<div class="toc-grid">
+<a class="toc-item f1" href="#cephfs-cache-e-replicas"><span class="toc-n">9</span><span class="toc-tags"><span class="tag f1">Slide 5</span><span class="tag who-r">Rafaela</span></span><span class="toc-main">CephFS: cache e réplicas</span><span class="toc-d">Permissões de cache, 3 cópias e falhas de disco.</span></a>
+<a class="toc-item f2" href="#beegfs"><span class="toc-n">10</span><span class="toc-tags"><span class="tag f2">Slide 6</span><span class="tag who-r">Rafaela</span></span><span class="toc-main">BeeGFS</span><span class="toc-d">Cinco serviços, arquivo cortado em faixas por 4 alvos e metadados por pasta.</span></a>
+<a class="toc-item f0" href="#replicacao-nos-dois"><span class="toc-n">11</span><span class="toc-tags"><span class="tag f0">Slide 7</span><span class="tag who-r">Rafaela</span></span><span class="toc-main">Replicação nos dois</span><span class="toc-d">3 cópias no Ceph e pares espelhados no BeeGFS.</span></a>
+<a class="toc-item f0" href="#comparacao-e-conclusao"><span class="toc-n">12</span><span class="toc-tags"><span class="tag f0">Slide 8</span><span class="tag who-r">Rafaela</span></span><span class="toc-main">Comparação e conclusão</span><span class="toc-d">Tabela do slide 8 e estudo de 2018.</span></a>
+</div>
+<p class="toc-group">Parte 2 e revisão</p>
+<div class="toc-grid">
+<a class="toc-item f3" href="#iozone-com-ext4-e-ntfs"><span class="toc-n">13</span><span class="toc-tags"><span class="tag f3">Parte 2</span></span><span class="toc-main">IOZone com EXT4 e NTFS</span><span class="toc-d">Ambiente, comando, resultados, gráfico e limites.</span></a>
+<a class="toc-item f0" href="#numeros-para-lembrar"><span class="toc-n">14</span><span class="toc-tags"><span class="tag f0">Revisão</span></span><span class="toc-main">Números para lembrar</span><span class="toc-d">Os valores que mais aparecem nas perguntas.</span></a>
+<a class="toc-item f0" href="#o-que-evitar-dizer"><span class="toc-n">15</span><span class="toc-tags"><span class="tag f0">Revisão</span></span><span class="toc-main">O que evitar dizer</span><span class="toc-d">Frases que exageram o que os dados mostram.</span></a>
+<a class="toc-item f0" href="#glossario-completo"><span class="toc-n">16</span><span class="toc-tags"><span class="tag f0">Consulta</span></span><span class="toc-main">Glossário</span><span class="toc-d">Todos os termos da página em ordem alfabética.</span></a>
+</div>
+</nav>
+<footer>Fontes: texto da Parte 1 ("Sistemas de arquivos distribuídos: CephFS e BeeGFS"), relatório da Parte 2 ("Desempenho de E/S com o IOZone: EXT4 e NTFS"), os 8 slides, o script <code>parte2/rodar_iozone.sh</code> e as saídas em <code>parte2/resultados/</code>. Referências de origem: Weil et al. (2006), documentação do Ceph e do BeeGFS, Mills, Feltus e Ligon (2018) e medições das autoras com o IOZone 3.508. Esta página acrescenta, fora do texto entregue, a recuperação do MDS pelo journal, os exemplos numéricos ilustrativos (o tamanho de 10 MB do video.mp4, 100 MB/s por alvo, código de apagamento de 3 MB), o motivo de agrupar objetos em PGs, a explicação sobre backup, o significado das opções do IOZone e as respostas sobre o NTFS no enunciado, sobre não testar CephFS e BeeGFS e sobre as 3 repetições.</footer>
+</section>
+
+<section class="page" id="p-base-1" data-title="Base 1. Do disco ao sistema de arquivos">
+<div class="ex f0">
+<div class="head">
+<span class="tag">Base 1</span>
+<h2 id="base-1-do-disco-ao-sistema-de-arquivos">Do disco ao sistema de arquivos</h2>
+<blockquote>Antes do CephFS e do BeeGFS, veja o que um sistema de arquivos faz num computador comum.</blockquote>
+</div>
+<div class="body">
+<h3 id="o-disco-e-uma-fila-de-blocos">O disco é uma fila de blocos numerados</h3>
+<p>Um <span class="t">disco</span> (HD, SSD ou pendrive) guarda dados mesmo com o computador desligado. Para o sistema de arquivos, ele funciona como uma fila enorme de <span class="t" data-k="bloco do disco">blocos</span> do mesmo tamanho, numerados a partir de 0. No EXT4, cada bloco costuma ter 4 KiB (4096 bytes).</p>
+<div class="scroll"><table>
+<tr><th>Bloco 0</th><th>Bloco 1</th><th>Bloco 2</th><th>Bloco 3</th><th>…</th><th>Bloco 12</th><th>Bloco 13</th><th>Bloco 14</th></tr>
+<tr><td class="c">4 KiB</td><td class="c">4 KiB</td><td class="c">4 KiB</td><td class="c">4 KiB</td><td class="c">…</td><td class="c">4 KiB</td><td class="c">4 KiB</td><td class="c">4 KiB</td></tr>
+</table></div>
+<p>O disco entende só dois pedidos, "leia o bloco 13" e "grave isto no bloco 13". Ele guarda bytes e ignora o que eles significam. Quem sabe que os blocos 12, 13 e 14 formam uma foto é o sistema de arquivos.</p>
+
+<h3 id="arquivo-e-pasta">Arquivo e pasta</h3>
+<p>Um <span class="t">arquivo</span> é uma sequência de bytes com um nome, como <code>praia.jpg</code> com 10 KiB. Uma <span class="t">pasta</span> (ou diretório) é uma lista de nomes que leva a arquivos e a outras pastas. Juntas, elas formam uma árvore que começa em <code>/</code> no Linux e em <code>C:\</code> no Windows.</p>
+<div class="read">
+<div><b>Caminho</b> <code>/fotos/praia.jpg</code></div>
+<div><b>Pasta</b> <code>/fotos</code></div>
+<div><b>Nome do arquivo</b> <code>praia.jpg</code></div>
+</div>
+
+<h3 id="o-sistema-de-arquivos-faz-a-ponte">O sistema de arquivos faz a ponte</h3>
+<p>O <span class="t">sistema de arquivos</span> é a parte do sistema operacional que transforma "abra <code>/fotos/praia.jpg</code>" em "leia os blocos 12, 13 e 14". Exemplos são o <span class="t">EXT4</span>, no Linux, e o <span class="t">NTFS</span>, no Windows. Para isso ele anota três coisas.</p>
+<div class="read">
+<div><b>Onde está cada arquivo</b> quais blocos ele ocupa</div>
+<div><b>Quais blocos estão livres</b> para gravar arquivos novos</div>
+<div><b>Os <span class="t">metadados</span></b> nome, tamanho, dono, permissões e datas</div>
+</div>
+<p>Veja o caminho de uma leitura de <code>praia.jpg</code>, com 10 KiB, num disco de blocos de 4 KiB.</p>
+<ol class="steps">
+<li>Um programa pede para abrir <code>/fotos/praia.jpg</code>.</li>
+<li>O sistema de arquivos lê a pasta <code>/fotos</code> e acha o número do <span class="t">inode</span> de <code>praia.jpg</code>, por exemplo 52.</li>
+<li>O inode 52 diz que o arquivo tem 10 KiB e ocupa os blocos 12, 13 e 14.
+<div class="calc">10 KiB ÷ 4 KiB = 2,5 → 3 blocos (o último usa só 2 KiB)</div></li>
+<li>O sistema de arquivos lê os 3 blocos e entrega os bytes ao programa.</li>
+</ol>
+
+<h3 id="inode-a-ficha-de-cada-arquivo">Inode, a ficha de cada arquivo</h3>
+<p>No EXT4, os metadados de cada arquivo ficam num inode, identificado por um número. O nome do arquivo fica na pasta, que liga cada nome ao número do inode. No Linux, o comando <code>ls -i</code> mostra esse número ao lado de cada arquivo.</p>
+<div class="why"><b>Ligação com o trabalho.</b> O CephFS usa a mesma ideia. Ao abrir um arquivo, o <span class="t">MDS</span> entrega ao cliente o número do inode (1000, na Figura 2), e esse número entra no nome de cada objeto do arquivo.</div>
+
+<h3 id="montar-um-sistema-de-arquivos">Montar um sistema de arquivos</h3>
+<p>Para usar um disco, o sistema operacional <span class="t" data-k="montar">monta</span> o sistema de arquivos dele numa pasta, o <span class="t">ponto de montagem</span>. Exemplo: um pendrive montado em <code>/media/pendrive</code> aparece como uma pasta comum. O CephFS e o BeeGFS são montados do mesmo jeito, e por trás da pasta ficam os discos de muitas máquinas.</p>
+
+<h3 id="queda-de-energia-e-journal">Queda de energia e journal</h3>
+<p>Gravar um arquivo mexe em vários lugares do disco, como os blocos de dados, o inode e a lista de blocos livres. Se a energia cai no meio, parte dessas mudanças fica feita e parte fica faltando. O EXT4 resolve isso com um <span class="t">journal</span>. Antes de mudar o disco, ele anota no journal o que vai fazer. Ao religar, ele relê o journal e termina ou desfaz o que ficou pela metade.</p>
+
+<details class="q"><summary>Por que um arquivo de 10 KiB ocupa 3 blocos de 4 KiB?</summary>
+<div class="ans">Porque o bloco é a menor unidade que o sistema de arquivos reserva. Dois blocos guardam 8 KiB, então os 2 KiB que sobram precisam de um terceiro bloco.</div>
+</details>
+<details class="q"><summary>No EXT4, onde fica o nome do arquivo?</summary>
+<div class="ans">Na pasta. A pasta liga o nome ao número do inode, e o inode guarda os outros metadados e a lista de blocos.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-base-2" data-title="Base 2. Do computador à rede">
+<div class="ex f0">
+<div class="head">
+<span class="tag">Base 2</span>
+<h2 id="base-2-do-computador-a-rede">Do computador à rede</h2>
+<blockquote>Como um programa pede um arquivo, por que existe cache e por que espalhar os dados por várias máquinas.</blockquote>
+</div>
+<div class="body">
+<h3 id="kernel-e-chamadas-de-sistema">Kernel e chamadas de sistema</h3>
+<p>Os programas pedem acesso a arquivos ao <span class="t">kernel</span>, o núcleo do sistema operacional. Esses pedidos são <span class="t">chamadas de sistema</span>, como <code>open</code> (abrir), <code>read</code> (ler), <code>write</code> (gravar) e <code>close</code> (fechar). Em Python, o código abaixo grava uma linha num arquivo, e por baixo o Python faz essas chamadas ao kernel.</p>
+<pre><code>f = open("notas.txt", "w")   # abrir
+f.write("nota 9")            # gravar
+f.close()                    # fechar</code></pre>
+<p>O <span class="t">POSIX</span> é o padrão que define essas chamadas no Unix e no Linux. Se um sistema de arquivos segue o POSIX, esse mesmo código funciona nele sem mudança, seja num disco local ou numa pasta do CephFS.</p>
+
+<h3 id="cache-e-buffer">Cache e buffer</h3>
+<p>Ler da <span class="t">RAM</span> é muito mais rápido que ler do disco. Por isso o sistema operacional guarda na RAM cópias dos dados lidos há pouco, o <span class="t">cache</span>. Exemplo: na primeira vez que você abre um PDF, ele vem do disco. Na segunda, pode vir da RAM.</p>
+<p>Nas escritas, o sistema junta os dados num <span class="t">buffer</span> na RAM e grava no disco depois, em pedaços maiores. Isso acelera, mas cria um risco. Se a energia cai antes da gravação, o que estava só no buffer se perde. Essas duas escolhas se chamam escrita atrasada (<span class="t">delayed write</span>), que grava depois, e escrita imediata (<span class="t">write-through</span>), que grava na hora.</p>
+<div class="why"><b>Ligação com o trabalho.</b> Na Parte 2, o arquivo do IOZone tem 8 GB e a RAM do notebook tem 6,6 GB. Assim o cache guarda só parte do arquivo, e o teste mede mais o disco.</div>
+
+<h3 id="cliente-servidor-e-rede">Cliente, servidor e rede</h3>
+<p>Um <span class="t" data-k="servidores">servidor</span> é um computador que presta um serviço pela <span class="t">rede</span>, e um <span class="t" data-k="clientes">cliente</span> é quem pede o serviço. Exemplo: ao abrir um arquivo do Google Drive, o notebook é o cliente e as máquinas do Google são os servidores. Num sistema de arquivos distribuído, o cliente pede "me mande os primeiros 4 MiB de <code>video.mp4</code>", e um servidor responde com esses bytes pela rede.</p>
+
+<h3 id="por-que-espalhar-os-dados">Por que espalhar os dados por várias máquinas</h3>
+<ol class="steps">
+<li><b>Espaço.</b> Um disco tem limite. Exemplo: 1 disco de 2 TB guarda 2 TB, e 100 discos de 2 TB somam 200 TB.</li>
+<li><b>Velocidade.</b> Exemplo: se cada disco entrega 100 MB/s, ler pedaços de um arquivo em 4 discos ao mesmo tempo chega perto de 400 MB/s.</li>
+<li><b>Falhas.</b> Com cópias do mesmo dado em máquinas diferentes, um disco que queima leva só uma das cópias.</li>
+</ol>
+<p>Distribuir também cria problemas. Cópias em cache podem ficar velhas, um disco pode sair da rede no meio de uma gravação, e as cópias de um dado podem ficar diferentes entre si. Esses são os três problemas que o <a href="#o-problema-que-os-dois-sistemas-resolvem">slide 2</a> apresenta.</p>
+<div class="why"><b>Ligação com o trabalho.</b> Um <span class="t">SAD</span> (sistema de arquivos distribuído) junta os discos de muitas máquinas e mostra ao cliente uma pasta só. O CephFS e o BeeGFS são dois SADs, e cada um resolve esses três problemas do seu jeito.</div>
+
+<details class="q"><summary>Qual a diferença entre cache e buffer?</summary>
+<div class="ans">O cache guarda cópias de dados lidos para a próxima leitura ser rápida. O buffer segura dados que ainda vão ser gravados, para juntar várias escritas numa só.</div>
+</details>
+<details class="q"><summary>Por que um SAD depende da rede?</summary>
+<div class="ans">Porque os discos ficam em outras máquinas. Todo pedido de leitura ou escrita do cliente viaja pela rede até um servidor.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-enunciado" data-title="O que o trabalho pediu">
+<h2 id="o-que-o-trabalho-pediu-e-onde-esta-cada">O que o trabalho pediu e onde está cada entrega</h2>
+<div class="scroll"><table>
+<tr><th>O enunciado pede</th><th>O que entregamos</th></tr>
+<tr><td>Parte 1. Apresentação de 8 slides sobre um <span class="t">SAD</span> fora da lista proibida</td><td>8 slides sobre CephFS e BeeGFS (<code>entrega/Slides - CephFS e BeeGFS.pdf</code>)</td></tr>
+<tr><td>Detalhar características, estrutura, funcionamento e performance</td><td>Slides 3 a 8 e seções 2 a 4 do texto (estrutura, caminho do dado, cache, replicação, desempenho e comparação)</td></tr>
+<tr><td>Texto de cerca de 4 páginas, com ilustrações</td><td>Texto de 4 páginas com 4 figuras e 1 tabela, todas feitas por nós</td></tr>
+<tr><td>Parte 2. Avaliar a performance de <span class="t">E/S</span> com o IOZone</td><td>Relatório de 2 páginas, script <code>parte2/rodar_iozone.sh</code> e saídas brutas em <code>parte2/resultados/</code></td></tr>
+<tr><td>Ao menos três parâmetros ou testes</td><td>4 testes, com escrita e leitura, cada uma <span class="t">sequencial</span> e <span class="t">aleatória</span></td></tr>
+<tr><td>Avaliar dois sistemas de arquivos</td><td>EXT4 e NTFS, cada um num <span class="t">disco virtual</span> de 10 GB, com 3 repetições</td></tr>
+</table></div>
+</section>
+
+<section class="page" id="p-divisao" data-title="Quem apresenta cada slide">
+<h2 id="a-ordem-da-fala">A ordem da fala e quem apresenta</h2>
+<p>Divisão sugerida, com 4 slides para cada uma. A Amanda abre com o problema e a estrutura do CephFS. A Rafaela assume no slide 5 e fica com toda a replicação (slides 5 e 7), com o BeeGFS e com a comparação final. Assim cada uma explica assuntos inteiros, e a passagem cai numa troca natural de tema, da estrutura do CephFS para as cópias.</p>
+<div class="split">
+<div class="card who-a"><span class="tag">Amanda</span><b>Slides 1 a 4</b>
+<ol class="steps">
+<li>Capa e roteiro.</li>
+<li>O que é um SAD e os três problemas que ele traz.</li>
+<li>CephFS, estrutura em camadas e serviços.</li>
+<li>CephFS, do arquivo aos discos (hash, PG e CRUSH).</li>
+</ol>
+</div>
+<div class="card who-r"><span class="tag">Rafaela</span><b>Slides 5 a 8</b>
+<ol class="steps" style="counter-reset: s 4">
+<li>CephFS, cache, coerência e réplicas.</li>
+<li>BeeGFS, serviços e divisão em faixas (<span class="t">striping</span>).</li>
+<li>Replicação nos dois sistemas.</li>
+<li>Comparação, estudo de 2018 e conclusão.</li>
+</ol>
+</div>
+</div>
+<div class="card sun"><b>Parte 2.</b> Como o IOZone foi rodado, o que os números mostram e os limites do teste.</div>
+</section>
+
+<section class="page" id="p-slide-1" data-title="Slide 1. Capa e roteiro">
+<!-- BLOCO 0: capa e roteiro -->
+<div class="ex f0">
+<div class="head">
+<span class="tag">Slide 1</span><span class="tag who-a">Amanda</span>
+<h2 id="capa-e-roteiro">Capa e roteiro</h2>
+<blockquote>Como dois sistemas tratam cache, falhas e replicação.</blockquote>
+</div>
+<div class="body">
+<p>A capa traz o tema (sistemas de arquivos distribuídos, CephFS e BeeGFS), o recorte da apresentação e os nomes das autoras. O roteiro ao lado lista os slides 2 a 8.</p>
+<div class="read">
+<div><b>Amanda</b> 2. O que um SAD precisa resolver. 3. CephFS, estrutura. 4. CephFS, do arquivo aos discos.</div>
+<div><b>Rafaela</b> 5. CephFS, cache e réplicas. 6. BeeGFS, serviços e divisão em faixas (<span class="t">striping</span>). 7. Replicação nos dois. 8. Comparação e desempenho.</div>
+</div>
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Este trabalho compara dois sistemas que guardam arquivos espalhados por várias máquinas, o CephFS e o BeeGFS. Olhamos como cada um lida com três problemas, que são manter o cache atualizado, continuar funcionando quando um disco cai e manter as cópias iguais. Eu mostro o problema e como o CephFS organiza os dados. A Rafaela mostra as cópias, o BeeGFS e a comparação.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>O roteiro tem 7 tópicos depois da capa, do slide 2 ao 8.</li>
+<li>Slides 2 a 4 com a Amanda, slides 5 a 8 com a Rafaela.</li>
+<li>A Parte 2 do trabalho (IOZone com EXT4 e NTFS) é um relatório separado dos slides.</li>
+</ul>
+</details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-2" data-title="Slide 2. O problema dos SADs">
+<!-- BLOCO 1: conceitos de base -->
+<div class="ex f0">
+<div class="head">
+<span class="tag">Slide 2</span><span class="tag who-a">Amanda</span>
+<h2 id="o-problema-que-os-dois-sistemas-resolvem">O problema que os dois sistemas resolvem</h2>
+<blockquote>Um SAD mostra aos clientes um só sistema, com dados em várias máquinas.</blockquote>
+</div>
+<div class="body">
+<h3 id="o-que-e-um-sad">O que é um SAD</h3>
+<p>Um <span class="t">sistema de arquivos</span> comum organiza os dados de um disco em arquivos e pastas. Um SAD faz o mesmo com os discos de várias máquinas da rede. Exemplo: um laboratório tem 3 <span class="t">servidores</span>, cada um com 2 discos. Uma aluna abre <code>/dados/video.mp4</code> no notebook e vê um arquivo só, sem saber que os pedaços dele estão espalhados pelas 3 máquinas.</p>
+
+<h3 id="metadados-e-conteudo">Metadados e conteúdo</h3>
+<p>Todo arquivo tem duas partes. O conteúdo são os bytes do arquivo. Os <span class="t">metadados</span> descrevem o arquivo.</p>
+<div class="read">
+<div><b>Metadados</b> nome <code>relatorio.pdf</code>, pasta <code>/docs</code>, tamanho 2 MB, dono, data e onde ficam os pedaços</div>
+<div><b>Conteúdo</b> os 2 MB do PDF em si</div>
+</div>
+
+<h3 id="os-tres-problemas-da-aula-22">Os três problemas</h3>
+<ol class="steps">
+<li><b>Cache e coerência.</b> Os <span class="t">clientes</span> guardam cópias locais (<span class="t">cache</span>) para não buscar tudo pela rede. Exemplo: os clientes A e B têm <code>notas.txt</code> em cache. A grava "nota 9". Se B continuar lendo do próprio cache, vê a nota antiga. Manter as cópias iguais é a <span class="t">coerência</span>. Duas políticas de escrita ajudam a entender o CephFS, a escrita atrasada (<span class="t">delayed write</span>) e a escrita imediata (<span class="t">write-through</span>).</li>
+<li><b>Falha de disco.</b> Um disco sai da rede no meio de uma gravação, e o sistema precisa continuar com estado coerente. Uma técnica para isso é o diário de alterações (<span class="t">journal</span>).</li>
+<li><b>Replicação.</b> Guardar mais de uma cópia de cada dado (<span class="t">replicação</span>) sem deixar as cópias divergirem. Exemplo: com 3 cópias, se uma escrita chega a duas e falha na terceira, uma leitura pode dar resultados diferentes conforme a cópia lida.</li>
+</ol>
+
+<div class="why"><b>Ideia comum aos dois sistemas.</b> Os metadados ficam em servidores próprios. O cliente pergunta a eles onde está cada pedaço e depois lê e grava o conteúdo direto nos servidores de dados. Assim nenhum servidor único fica no caminho de todos os bytes.</div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Um SAD faz vários computadores parecerem um disco só. A pessoa abre uma pasta comum, e os arquivos dessa pasta estão espalhados por várias máquinas da rede. Isso dá mais espaço e mais velocidade, mas traz três problemas. Um cliente pode ler uma cópia velha guardada em cache. Um disco pode cair no meio de uma gravação. E as várias cópias de um dado podem ficar diferentes. Os dois sistemas partem da mesma ideia, em que um servidor só responde onde está cada arquivo e os bytes vão direto entre o cliente e os discos.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>Metadados são os dados sobre o arquivo, como nome, pasta, tamanho, dono e a posição do conteúdo.</li>
+<li>A escrita atrasada (delayed write) junta escritas no cache e envia depois, o que é rápido, mas pode perder dados. A escrita imediata (write-through) envia cada escrita na hora, o que é mais lento, mas deixa o servidor sempre atualizado.</li>
+<li>Para quedas no meio da gravação, existe o journal, um diário onde o sistema anota a alteração antes de aplicá-la.</li>
+</ul>
+</details>
+</div>
+
+<details class="q"><summary>O que são metadados?</summary>
+<div class="ans">São os dados sobre o arquivo, como nome, pasta, tamanho, dono e a posição do conteúdo nos discos.</div>
+</details>
+<details class="q"><summary>Por que separar metadados do conteúdo ajuda?</summary>
+<div class="ans">O servidor de metadados responde só "onde está". O conteúdo vai direto do cliente aos discos, então o tráfego pesado se divide entre muitos servidores.</div>
+</details>
+<details class="q"><summary>Qual a diferença entre escrita atrasada e escrita imediata?</summary>
+<div class="ans">Na escrita atrasada, o cliente junta escritas no cache e envia depois, o que é mais rápido mas pode perder dados se a máquina cair antes. Na escrita imediata, cada escrita vai ao servidor na hora, o que é mais lento mas deixa o servidor sempre atualizado.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-3" data-title="Slide 3. CephFS, estrutura">
+<!-- BLOCO 2a: CephFS, estrutura (Amanda) -->
+<div class="ex f1">
+<div class="head">
+<span class="tag f1">Slide 3</span><span class="tag who-a">Amanda</span>
+<h2 id="cephfs">CephFS: estrutura em camadas</h2>
+<blockquote>O RADOS guarda objetos, e o CephFS é uma das formas de acesso sobre ele.</blockquote>
+</div>
+<div class="body">
+<h3 id="o-que-e-o-cephfs">O que é o CephFS, passo a passo</h3>
+<ol class="steps">
+<li><b>Comece pelo que você já usa.</b> No notebook, o <span class="t">EXT4</span> (Linux) ou o <span class="t">NTFS</span> (Windows) organiza um único disco em pastas e arquivos. Se esse disco enche, fica lento ou queima, não há outro para ajudar.</li>
+<li><b>O Ceph junta os discos de muitas máquinas.</b> Ele é um sistema de armazenamento de código aberto. Exemplo: 10 servidores com 4 discos cada viram um espaço só, com 40 discos.</li>
+<li><b>O RADOS é a base do Ceph.</b> Ele guarda tudo como <span class="t">objetos</span>, que são pedaços de dados com um nome único, como <code>1000.1</code>. É o RADOS que faz as cópias e recupera os dados quando um disco falha.</li>
+<li><b>O CephFS é uma das formas de usar o RADOS.</b> Ele mostra os objetos como pastas e arquivos. Sobre a mesma base, o RBD mostra os discos como um disco virtual, e o RGW como objetos acessados pela web.</li>
+<li><b>Para quem usa, parece uma pasta comum.</b> Exemplo: com o CephFS montado em <code>/mnt/ceph</code>, os comandos <code>ls</code>, <code>cp</code> e <code>cat</code> funcionam como sempre, porque ele segue o POSIX. Por baixo, cada arquivo virou objetos espalhados por vários discos.</li>
+</ol>
+<div class="read">
+<div><b>Ceph</b> o sistema inteiro</div>
+<div><b>RADOS</b> a base, que guarda objetos nos discos</div>
+<div><b>CephFS</b> a parte que mostra esses objetos como pastas e arquivos</div>
+</div>
+
+<h3 id="as-pecas-do-ceph">As peças do Ceph</h3>
+<p>Sobre o <span class="t">RADOS</span> rodam três formas de acesso.</p>
+<div class="read">
+<div><b><span class="t">RBD</span></b> vira um disco virtual, usado por máquinas virtuais</div>
+<div><b><span class="t">RGW</span></b> dá acesso aos objetos pela web</div>
+<div><b>CephFS</b> arquivos e pastas no padrão <span class="t">POSIX</span>, o mesmo do Linux</div>
+</div>
+<p>O <span class="t">cluster</span> tem quatro tipos de serviço. Todos são <span class="t">daemons</span>, serviços que rodam em segundo plano.</p>
+<div class="read">
+<div><b><span class="t">MON</span></b> guarda o <span class="t">mapa do cluster</span> e o entrega aos clientes</div>
+<div><b><span class="t">OSD</span></b> cuida de um disco e lê, grava e replica objetos</div>
+<div><b><span class="t">MDS</span></b> cuida dos metadados do CephFS (nomes e pastas)</div>
+<div><b><span class="t">MGR</span></b> concentra monitoramento e módulos extras</div>
+</div>
+<p>Metadados e dados ficam em conjuntos de armazenamento separados (<span class="t">pools</span>). Cada MDS anota suas alterações num journal guardado no próprio RADOS, a mesma técnica de diário que o EXT4 usa. Se um MDS cair, outro relê esse journal e continua de onde ele parou.</p>
+<figure><a href="figuras/fig1-cephfs-arquitetura.png" title="Abrir a figura em tamanho real"><img src="figuras/fig1-cephfs-arquitetura.png" alt="Arquitetura do CephFS com cliente, MON, MDS e OSDs" /></a><figcaption>Figura 1 do texto. O cliente pede o mapa ao MON, abre o arquivo pelo MDS e troca dados direto com os OSDs.</figcaption></figure>
+<div class="figread"><b>Como ler a Figura 1</b>
+<ol class="steps"><li>O <b>cliente</b> (amarelo) pode rodar dentro do kernel ou pelo <span class="t">FUSE</span>. A seta 1 mostra o cliente pedindo ao <b>MON</b> (azul) o mapa do cluster.</li><li>A seta 2 mostra o cliente abrindo o arquivo no <b>MDS</b> (roxo), que devolve o inode e o padrão de faixas.</li><li>A seta 3 desce direto do cliente ao <b>pool de dados</b> (OSDs 1 a 5). O conteúdo do arquivo passa só por esse caminho.</li><li>A seta tracejada mostra o MDS gravando o journal no <b>pool de metadados</b> (OSDs 6 a 8). Os dois pools ficam dentro do RADOS (caixa tracejada grande).</li></ol>
+<p class="idea">Ideia principal. MON e MDS só dão informações ao cliente. Os bytes do arquivo vão do cliente aos OSDs sem passar por eles. A quantidade de OSDs no desenho é ilustrativa.</p></div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">O Ceph junta muitos discos num armazenamento só, chamado RADOS, que guarda tudo como objetos. O CephFS é a parte que mostra esses objetos como pastas e arquivos, do jeito que usamos no dia a dia. Para isso o cluster divide o trabalho entre serviços. Um guarda o mapa de quem faz parte do cluster, outro cuida de cada disco, e outro cuida dos nomes e das pastas.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>MON guarda o mapa do cluster e o entrega aos clientes. OSD cuida de um disco. MDS cuida dos metadados do CephFS. MGR concentra monitoramento e módulos extras.</li>
+<li>Sobre o RADOS também rodam o RBD (disco virtual) e o RGW (objetos pela web).</li>
+<li>Metadados e dados ficam em conjuntos de armazenamento separados (pools). O MDS grava um diário de alterações (journal) no RADOS, e se ele cair, outro MDS relê esse journal e continua.</li>
+</ul>
+</details>
+</div>
+<details class="q"><summary>O que é o RADOS?</summary>
+<div class="ans">É a base do Ceph, que guarda objetos espalhados por muitos discos. RBD, RGW e CephFS rodam sobre ele.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-4" data-title="Slide 4. CephFS, do arquivo aos discos">
+<!-- BLOCO 2b: CephFS, caminho dos dados (Amanda) -->
+<div class="ex f1">
+<div class="head">
+<span class="tag f1">Slide 4</span><span class="tag who-a">Amanda</span>
+<h2 id="cephfs-do-arquivo-aos-discos">CephFS: do arquivo aos discos</h2>
+<blockquote>O cliente calcula onde está cada objeto, sem consultar uma tabela central.</blockquote>
+</div>
+<div class="body">
+<p>Vamos seguir um arquivo. Os números são os da Figura 2 do texto, que são ilustrativos. Suponha o arquivo <code>video.mp4</code> com 10 MB e faixas de 4 MB.</p>
+<ol class="steps">
+<li>O cliente abre o arquivo. O MDS devolve o número do <span class="t">inode</span> (na figura, 1000) e o padrão de faixas.
+<div class="calc">10 MB ÷ 4 MB = 3 objetos → 1000.0 (4 MB), 1000.1 (4 MB), 1000.2 (2 MB)</div></li>
+<li>O nome de cada objeto junta o inode e o número da faixa. O cliente já sabe os nomes sem perguntar a ninguém.</li>
+<li>Um <span class="t">hash</span> do nome leva cada objeto a um <span class="t">PG</span>.
+<div class="calc">hash("1000.1") → PG 2.1f</div></li>
+<li>O <span class="t">CRUSH</span> recebe o PG e o mapa do cluster e devolve a lista ordenada de OSDs.
+<div class="calc">CRUSH(PG 2.1f) → [OSD 3, OSD 7, OSD 12]</div></li>
+<li>O cliente manda o objeto direto ao OSD 3, o <span class="t">OSD primário</span>, que guarda e repassa as cópias ao OSD 7 e ao OSD 12.</li>
+</ol>
+<div class="why"><b>Por que isso importa.</b> Qualquer cliente que tenha o mapa chega à mesma lista fazendo a mesma conta. Ninguém precisa consultar uma tabela central, então o MDS sai do caminho depois que o arquivo é aberto. Quando um OSD entra ou sai, o mapa muda e a conta passa a dar outra lista.</div>
+<figure><a href="figuras/fig2-cephfs-crush.png" title="Abrir a figura em tamanho real"><img src="figuras/fig2-cephfs-crush.png" alt="Caminho de um arquivo no CephFS: arquivo, objetos, PG, CRUSH e OSDs" /></a><figcaption>Figura 2 do texto. Os nomes de PG e de OSD são ilustrativos.</figcaption></figure>
+<div class="figread"><b>Como ler a Figura 2</b>
+<ol class="steps"><li><b>1. Arquivo.</b> O <code>video.mp4</code> tem o inode 1000.</li><li><b>2. Objetos.</b> O arquivo vira 3 objetos, 1000.0, 1000.1 e 1000.2. O nome de cada um é o inode seguido do número da faixa.</li><li><b>3. Grupos.</b> O hash leva 1000.0 e 1000.1 ao PG 2.1f e leva 1000.2 ao PG 2.3a. Vários objetos podem cair no mesmo PG.</li><li><b>4. OSDs.</b> O CRUSH transforma o PG 2.1f na lista osd.3 (principal), osd.7 e osd.12 (cópias). As setas da direita mostram a primária repassando a escrita às cópias.</li><li>O PG 2.3a vai para outra lista de OSDs, que a figura deixa de fora para não poluir o desenho.</li></ol>
+<p class="idea">Ideia principal. Todas essas etapas são contas feitas no próprio cliente, como diz a faixa de baixo da figura.</p></div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Este slide responde como o cliente acha o disco certo para cada pedaço de um arquivo. No CephFS o cliente calcula a resposta sozinho. O arquivo é cortado em pedaços, e uma conta feita sobre o nome de cada pedaço diz em quais discos ele fica. Como todos os clientes fazem a mesma conta com o mesmo mapa, todos chegam ao mesmo lugar, e o servidor de metadados sai do caminho depois que o arquivo é aberto.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>Exemplo da Figura 2. O video.mp4 tem inode 1000 e vira os objetos 1000.0, 1000.1 e 1000.2.</li>
+<li>Uma conta de espalhamento (hash) leva cada objeto a um PG (grupo de posicionamento), como o PG 2.1f.</li>
+<li>O CRUSH transforma o PG na lista de OSDs, como OSD 3, 7 e 12. O OSD 3 é o primário e repassa as cópias.</li>
+<li>Decidir por PG reduz o trabalho, porque o sistema acompanha milhares de PGs em vez de milhões de objetos. Essa explicação é nossa e complementa o texto.</li>
+</ul>
+</details>
+</div>
+<details class="q"><summary>Como o cliente descobre em qual disco está um pedaço do arquivo?</summary>
+<div class="ans">O MDS entrega o inode. O nome de cada objeto junta o inode e o número da faixa. Um hash leva o objeto a um PG, e o CRUSH calcula para o PG a lista de OSDs. O cliente faz a conta sozinho com o mapa do cluster.</div>
+</details>
+<details class="q"><summary>Por que o CRUSH decide por PG e não por objeto?</summary>
+<div class="ans">Agrupar objetos em PGs reduz o número de decisões. O sistema acompanha e move milhares de PGs em vez de milhões de objetos.</div>
+<div class="check"><b>Cuidado.</b> Essa explicação complementa o texto, que só descreve o caminho objeto, PG e OSDs.</div>
+</details>
+</div>
+</div>
+
+<p class="pass handoff">Frase de passagem da Amanda. "Agora a Rafaela mostra como o CephFS mantém o cache coerente e guarda as cópias."</p>
+</section>
+
+<section class="page" id="p-slide-5" data-title="Slide 5. CephFS, cache e réplicas">
+<!-- BLOCO 2c: CephFS, cache e réplicas (Rafaela) -->
+<div class="ex f1">
+<div class="head">
+<span class="tag f1">Slide 5</span><span class="tag who-r">Rafaela</span>
+<h2 id="cephfs-cache-e-replicas">CephFS: cache, coerência e réplicas</h2>
+<blockquote>O MDS controla o cache com permissões, e cada objeto tem 3 cópias por padrão.</blockquote>
+</div>
+<div class="body">
+<h3 id="cache-e-coerencia-com-capabilities-slide">Cache e coerência com permissões (slide 5)</h3>
+<p>O MDS dá a cada cliente permissões sobre cada arquivo aberto, que o Ceph chama de <span class="t">capabilities</span>. Elas dizem se o cliente pode ler, guardar em cache, gravar e juntar escritas num buffer. Veja um exemplo com dois clientes e o arquivo <code>planilha.csv</code>.</p>
+<ol class="steps">
+<li><b>A abre sozinho para gravar.</b> O MDS dá a A as permissões de ler, usar cache, gravar e usar <span class="t">buffer</span>. A pode juntar várias escritas e mandar depois, como na escrita atrasada.</li>
+<li><b>B abre o mesmo arquivo para ler.</b> Agora há dois clientes e um deles grava. O MDS <span class="t">revoga</span> as permissões de cache e de buffer. A precisa enviar o que tinha acumulado.</li>
+<li><b>Daqui em diante a E/S é síncrona.</b> Cada escrita de A vai aos OSDs antes de terminar, e cada leitura de B busca o dado atual. O comportamento fica próximo da escrita imediata.</li>
+</ol>
+<p>Para revogar, o MDS precisa lembrar quem recebeu cada permissão. Por isso ele é um servidor que guarda estado (<span class="t">stateful</span>). O CephFS pode ter vários MDS. Eles dividem a árvore de pastas (por exemplo, <code>/home</code> num MDS e <code>/projetos</code> em outro) e mudam subárvores de lugar quando uma fica muito acessada.</p>
+
+<h3 id="replicacao-e-falhas-slide-5">Replicação e falhas (slide 5)</h3>
+<p>Um pool replicado guarda 3 cópias de cada objeto. A documentação recomenda <span class="t">size</span> = 3 e <span class="t">min_size</span> = 2. Seguindo o exemplo do PG 2.1f:</p>
+<div class="calc">3 cópias (OSD 3, 7 e 12) → aceita escrita<br />OSD 7 cai → 2 cópias, ainda ≥ min_size → aceita escrita<br />OSD 12 também cai → 1 cópia &lt; min_size → as escritas desse PG param até recuperar</div>
+<p>Uma escrita passa por estas etapas.</p>
+<ol class="steps">
+<li>O cliente envia ao primário (OSD 3), que repassa ao OSD 7 e ao OSD 12.</li>
+<li>Quando as 3 cópias aplicaram a escrita na memória, o primário manda o <span class="t">ack</span>.</li>
+<li>Quando as 3 gravaram em disco, o primário manda o <span class="t">commit</span>.</li>
+</ol>
+<p>Se um OSD para de responder, os monitores o marcam como <span class="t">down</span> e depois como <span class="t">out</span>. Se ele era o primário, uma cópia secundária assume. O CRUSH recalcula as listas, e as cópias que faltam são recriadas em outros OSDs.</p>
+<p>A outra opção de redundância é o código de apagamento (<span class="t">erasure coding</span>). Compare o espaço gasto para guardar um objeto de 3 MB com a mesma tolerância a falhas.</p>
+<div class="calc">3 cópias: 3 × 3 MB = 9 MB, aguenta perder 2 cópias<br />Código de apagamento, K = 3, M = 2: 3 pedaços de 1 MB + 2 de <span class="t">paridade</span> = 5 MB, aguenta perder 2 pedaços</div>
+<p>O exemplo da documentação usa K + M = 5 e M = 2, que é exatamente esse caso.</p>
+
+<h3 id="desempenho-do-prototipo-de-2006-slide-5">Desempenho do protótipo de 2006 (slide 5)</h3>
+<ul>
+<li>Cada OSD chegou a cerca de 58 MB/s, limitado pela <span class="t">banda</span> do disco.</li>
+<li>A <span class="t">vazão</span> de escrita cresceu de forma linear com o número de OSDs até saturar o <span class="t">switch</span> com 24 OSDs.</li>
+<li>Gravar 1 MB levou 13 ms com 1 cópia e 33 ms com 3 cópias, porque com 3 o primário espera as outras duas.</li>
+</ul>
+<div class="check"><b>Cuidado.</b> Esses números são do protótipo e do hardware de 2006 (Weil et al., 2006). Eles mostram como o sistema escala e o custo da replicação, e um Ceph atual pode ter outros valores.</div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Aqui o CephFS resolve dois desses problemas. O primeiro é o cache. Enquanto um cliente usa um arquivo sozinho, ele pode guardar dados em cache e gravar depois, o que é rápido. Quando outro cliente abre o mesmo arquivo e alguém grava, o servidor de metadados retira essa permissão, e os acessos passam a ir direto aos discos. Assim ninguém lê dado velho. O segundo é a falha de disco. Por padrão, cada objeto tem 3 cópias em discos diferentes, e quando um disco cai, o sistema recria em outro disco a cópia que faltou.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>Essas permissões se chamam capabilities. Como o MDS precisa lembrar quem recebeu cada uma, ele guarda estado (em inglês, stateful).</li>
+<li>size = 3 é o número de cópias. min_size = 2 é o mínimo para aceitar escrita.</li>
+<li>O primário manda dois avisos ao cliente. O primeiro, "recebido" (ack), sai quando todas as cópias têm a escrita na memória. O segundo, "gravado" (commit), sai quando ela está no disco.</li>
+<li>Um OSD que para de responder é marcado como fora do ar (down). Se não volta, sai do cluster (out), e o CRUSH recalcula as listas e as cópias são refeitas.</li>
+<li>A alternativa às cópias é o código de apagamento (erasure coding), que corta o objeto em K pedaços de dados e cria M pedaços extras para recuperar perdas. No exemplo da documentação, K + M = 5 e M = 2, e o objeto resiste à perda de 2 pedaços.</li>
+<li>No protótipo de 2006, uma escrita de 1 MB levou 13 ms com 1 cópia e 33 ms com 3. Esses números são daquele hardware.</li>
+</ul>
+</details>
+</div>
+<details class="q"><summary>O que acontece com o cache quando dois clientes abrem o mesmo arquivo e um deles grava?</summary>
+<div class="ans">O MDS revoga as permissões de cache e de buffer, e a E/S desse arquivo passa a ser síncrona, perto da escrita imediata.</div>
+</details>
+<details class="q"><summary>Por que o MDS guarda estado?</summary>
+<div class="ans">Porque ele registra qual cliente tem cada permissão. Sem esse registro, ele não saberia de quem revogar o cache.</div>
+</details>
+<details class="q"><summary>Qual a diferença entre ack e commit?</summary>
+<div class="ans">O ack chega quando todas as cópias aplicaram a escrita na memória. O commit chega quando todas gravaram em disco.</div>
+</details>
+<details class="q"><summary>O que significam size = 3 e min_size = 2?</summary>
+<div class="ans">O pool guarda 3 cópias de cada objeto e aceita escrita enquanto houver pelo menos 2 disponíveis.</div>
+</details>
+<details class="q"><summary>E se um OSD cair?</summary>
+<div class="ans">Os monitores marcam o OSD como down e depois como out. Se era o primário, uma cópia secundária assume. O CRUSH recalcula as listas e as cópias são recriadas em outros OSDs.</div>
+</details>
+<details class="q"><summary>O que é o código de apagamento (erasure coding) e por que usar?</summary>
+<div class="ans">O objeto vira K pedaços de dados e M de paridade. Com K = 3 e M = 2, um objeto de 3 MB ocupa 5 MB e aguenta perder 2 pedaços. Com 3 cópias ocuparia 9 MB.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-6" data-title="Slide 6. BeeGFS">
+<!-- BLOCO 3: BeeGFS -->
+<div class="ex f2">
+<div class="head">
+<span class="tag f2">Slide 6</span><span class="tag who-r">Rafaela</span>
+<h2 id="beegfs">BeeGFS</h2>
+<blockquote>O arquivo é cortado em faixas espalhadas por vários discos, e o cliente usa todos ao mesmo tempo.</blockquote>
+</div>
+<div class="body">
+<h3 id="o-que-e-o-beegfs">O que é o BeeGFS, passo a passo</h3>
+<ol class="steps">
+<li><b>Também junta discos de várias máquinas.</b> Como o CephFS, ele mostra aos clientes um sistema de arquivos só, com os dados em vários servidores.</li>
+<li><b>O foco é velocidade em <span class="t">HPC</span>.</b> Em HPC, dezenas de máquinas rodam uma simulação e leem e gravam arquivos enormes ao mesmo tempo. Um disco sozinho pode virar o gargalo (a parte mais lenta, que segura o resto), então o BeeGFS usa muitos discos juntos.</li>
+<li><b>"Paralelo" quer dizer ler de vários servidores ao mesmo tempo.</b> Exemplo: um arquivo de 8 MiB vira 8 faixas de 1 MiB, espalhadas por 4 alvos. O cliente pede as 8 faixas de uma vez e recebe dos 4 servidores juntos.</li>
+<li><b>Para quem usa, parece uma pasta comum.</b> O cliente é um módulo do kernel Linux, e o BeeGFS aparece numa pasta montada, onde os programas abrem e gravam arquivos como de costume.</li>
+</ol>
+<div class="read">
+<div><b>CephFS</b> o cliente calcula onde está cada objeto (CRUSH) e há 3 cópias por padrão</div>
+<div><b>BeeGFS</b> o lugar das faixas vem dos metadados, e as cópias são opcionais</div>
+</div>
+
+<h3 id="onde-ele-roda">Onde ele roda</h3>
+<p>O BeeGFS é um <span class="t">sistema de arquivos paralelo</span> feito para <span class="t">HPC</span>. Ele funciona sobre redes <span class="t">TCP</span> e <span class="t">InfiniBand</span>, e nos servidores os dados ficam sobre um sistema de arquivos local.</p>
+
+<h3 id="os-cinco-servicos">Os cinco serviços</h3>
+<div class="read">
+<div><b>Gerenciamento</b> registra e vigia clientes e servidores e fica fora das operações com arquivos</div>
+<div><b>Metadados</b> sabem onde ficam as faixas de cada arquivo</div>
+<div><b>Armazenamento</b> guarda as faixas em <span class="t">alvos</span></div>
+<div><b>Cliente</b> é um <span class="t">módulo do kernel</span> Linux com um <span class="t">ponto de montagem</span> comum</div>
+<div><b>Monitoramento</b> é opcional e coleta dados de desempenho</div>
+</div>
+<p>Esses serviços podem rodar juntos numa máquina ou separados em várias.</p>
+
+<h3 id="striping-com-exemplo">Divisão em faixas (striping) com exemplo</h3>
+<p>O BeeGFS corta cada arquivo em <span class="t">faixas</span> de tamanho fixo e distribui as faixas em rodízio pelos alvos. O exemplo da documentação usa o padrão <span class="t">RAID0</span> com 4 alvos e faixas de 1 <span class="t">MiB</span>. Veja um arquivo de 8 MiB nesse padrão, o mesmo da Figura 3.</p>
+<div class="scroll"><table>
+<tr><th>Alvo 1</th><th>Alvo 2</th><th>Alvo 3</th><th>Alvo 4</th></tr>
+<tr><td class="c">faixas 1 e 5</td><td class="c">faixas 2 e 6</td><td class="c">faixas 3 e 7</td><td class="c">faixas 4 e 8</td></tr>
+</table></div>
+<p>A faixa 5 volta ao alvo 1 porque o rodízio recomeça depois do alvo 4. Para ler o arquivo, o cliente consulta os metadados uma vez e depois busca as faixas nos 4 alvos em paralelo. Por isso até um único cliente usa a banda somada dos servidores.</p>
+<div class="calc">Conta ideal: se cada alvo entregasse 100 MB/s, 4 alvos em paralelo chegariam perto de 4 × 100 = 400 MB/s</div>
+<div class="check"><b>Cuidado.</b> A conta acima é um exemplo nosso. Na prática a rede e o cliente podem limitar antes.</div>
+<p>O número de alvos e o tamanho da faixa são configurados por pasta ou por arquivo. Uma mudança vale só para arquivos criados depois dela. Exemplo: se a pasta <code>/simulacao</code> passar de 4 para 8 alvos, os arquivos antigos continuam em 4.</p>
+
+<h3 id="metadados-por-diretorio">Metadados por diretório</h3>
+<p>Quando uma pasta é criada, o BeeGFS sorteia um nó de metadados para ela. Exemplo: <code>/simulacao</code> cai no nó 2 e <code>/resultados</code> no nó 1. Assim o trabalho com metadados se divide entre os nós.</p>
+<figure><a href="figuras/fig3-beegfs-striping.png" title="Abrir a figura em tamanho real"><img src="figuras/fig3-beegfs-striping.png" alt="Serviços do BeeGFS e striping de um arquivo em 4 alvos" /></a><figcaption>Figura 3 do texto. Um alvo por servidor é uma simplificação.</figcaption></figure>
+<div class="figread"><b>Como ler a Figura 3</b>
+<ol class="steps"><li>O <b>cliente</b> (amarelo, módulo do kernel) pergunta ao serviço de <b>metadados</b> (roxo) onde ficam as faixas do arquivo (seta 1). Os metadados de cada pasta ficam num servidor.</li><li>A fita colorida do meio é o arquivo cortado em 8 faixas de 1 MiB. A cor de cada faixa indica o alvo para onde ela vai.</li><li>A seta 2 mostra o cliente lendo e gravando as faixas em paralelo no <b>serviço de armazenamento</b>. As faixas 1 e 5 ficam no alvo 1, as faixas 2 e 6 no alvo 2, as 3 e 7 no alvo 3 e as 4 e 8 no alvo 4.</li><li>O <b>gerenciamento</b> (azul) só vigia os serviços (seta tracejada) e fica fora do caminho dos dados.</li></ol>
+<p class="idea">Ideia principal. Os 4 servidores trabalham ao mesmo tempo no mesmo arquivo, por isso a banda deles se soma. Na figura cada servidor tem um alvo, o que é uma simplificação.</p></div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">O BeeGFS foi feito para ser rápido em computação de alto desempenho. A ideia principal é cortar cada arquivo em faixas e espalhar as faixas por vários servidores. Na leitura, o cliente pede todas as faixas ao mesmo tempo, então vários discos trabalham juntos no mesmo arquivo. Por isso até um único cliente pode usar a velocidade somada dos servidores.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>São 5 serviços. Gerenciamento, metadados, armazenamento, cliente (módulo do kernel Linux) e monitoramento opcional.</li>
+<li>No exemplo da documentação, 4 alvos e faixas de 1 MiB. A faixa 1 vai ao alvo 1, a faixa 4 ao alvo 4, e a faixa 5 volta ao alvo 1.</li>
+<li>O padrão de faixas é configurado por pasta ou arquivo e vale para arquivos criados depois da mudança.</li>
+<li>Cada pasta nova recebe um nó de metadados sorteado, o que divide o trabalho de metadados entre os nós.</li>
+<li>O padrão do exemplo se chama RAID0, que só espalha as faixas, sem guardar cópias.</li>
+</ul>
+</details>
+</div>
+
+<details class="q"><summary>Explique o exemplo da figura das faixas.</summary>
+<div class="ans">Com 4 alvos e faixas de 1 MiB, a faixa 1 vai para o alvo 1, a faixa 2 para o alvo 2, e assim por diante. A faixa 5 volta ao alvo 1.</div>
+</details>
+<details class="q"><summary>Por que até um único cliente fica rápido?</summary>
+<div class="ans">Ele lê e grava nos alvos em paralelo, então usa a banda somada dos servidores.</div>
+</details>
+<details class="q"><summary>Qual a diferença entre MiB e MB?</summary>
+<div class="ans">1 MiB = 2²⁰ = 1.048.576 bytes. 1 MB = 1.000.000 bytes. A documentação do BeeGFS usa MiB.</div>
+</details>
+<details class="q"><summary>O padrão de faixas pode ser mudado depois?</summary>
+<div class="ans">Pode, por pasta ou por arquivo, e a mudança vale para arquivos criados depois dela.</div>
+</details>
+<details class="q"><summary>O RAID0 do exemplo protege contra perda de disco?</summary>
+<div class="ans">O RAID0 só distribui as faixas. Se um alvo for perdido, as faixas dele somem e o arquivo fica incompleto. A proteção no BeeGFS vem do espelhamento em pares, do slide 7.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-7" data-title="Slide 7. Replicação nos dois">
+<!-- BLOCO 4a: replicação (Rafaela) -->
+<div class="ex f0">
+<div class="head">
+<span class="tag">Slide 7</span><span class="tag who-r">Rafaela</span>
+<h2 id="replicacao-nos-dois">Replicação nos dois sistemas</h2>
+<blockquote>O Ceph replica por padrão. No BeeGFS a replicação é opcional.</blockquote>
+</div>
+<div class="body">
+<h3 id="buddy-mirroring-no-beegfs-slide-7">Espelhamento em pares no BeeGFS (slide 7)</h3>
+<p>A redundância do BeeGFS é o espelhamento em pares (<span class="t">buddy mirroring</span>). Cada par se chama <span class="t">buddy group</span>. Para conteúdo, o par é de alvos. Para metadados, o par é de servidores de metadados. Exemplo com os alvos 1 e 2 formando um par:</p>
+<ol class="steps">
+<li>O cliente grava uma faixa no alvo 1, o primário do par.</li>
+<li>O alvo 1 copia a faixa para o alvo 2.</li>
+<li>O cliente só recebe "pronto" quando os dois gravaram, porque o espelhamento é síncrono.</li>
+<li>Se o alvo 1 cair, o alvo 2 assume.</li>
+</ol>
+<p>Num sistema novo o recurso vem desligado, então cada faixa fica numa cópia só até alguém configurar os pares. A documentação avisa que ele não substitui <span class="t">backup</span>.</p>
+<figure><a href="figuras/fig4-replicacao.png" title="Abrir a figura em tamanho real"><img src="figuras/fig4-replicacao.png" alt="Replicação no Ceph com 3 cópias e no BeeGFS com buddy mirroring" /></a><figcaption>Figura 4 do texto. Replicação no Ceph e no BeeGFS.</figcaption></figure>
+<div class="figread"><b>Como ler a Figura 4</b>
+<ol class="steps"><li><b>Lado esquerdo, Ceph.</b> O cliente grava no disco principal. O principal repassa a escrita a duas OSDs de cópia. Ela só responde ao cliente depois que todas as cópias recebem a escrita. São 3 cópias sem precisar configurar nada.</li><li><b>Lado direito, BeeGFS.</b> O cliente grava no alvo primário de um par espelhado (caixa tracejada). O primário copia para o alvo secundário. A operação só termina depois que as duas cópias estão gravadas. Se o primário falhar, o secundário assume.</li><li>O texto embaixo do lado direito lembra que o espelhamento em pares vem desligado por padrão.</li></ol>
+<p class="idea">Ideia principal. O Ceph guarda 3 cópias já de início. O BeeGFS guarda 2 cópias (o par) e só depois que alguém liga o recurso.</p></div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Este slide mostra o que acontece com os dados quando um disco falha, nos dois sistemas. O Ceph já começa guardando 3 cópias de cada objeto, sem configurar nada. O BeeGFS pode guardar 2 cópias, em pares de alvos que se espelham (buddy groups), mas esse recurso vem desligado. Até alguém ligar, cada faixa no BeeGFS fica numa cópia só.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>No BeeGFS o cliente grava no alvo primário do par, que copia para o secundário. O cliente só recebe pronto quando os dois gravaram, porque o espelhamento é síncrono.</li>
+<li>Se o primário cai, o secundário assume.</li>
+<li>Os metadados também podem ser espelhados, com pares de servidores de metadados.</li>
+<li>A documentação do BeeGFS diz que esse espelhamento em pares (buddy mirroring) não substitui backup.</li>
+</ul>
+</details>
+</div>
+<details class="q"><summary>O espelhamento em pares substitui backup?</summary>
+<div class="ans">A documentação do BeeGFS diz que ele não substitui. O espelhamento protege contra a falha de um alvo, e o backup guarda versões antigas.</div>
+<div class="check"><b>Cuidado.</b> A segunda frase é uma explicação nossa e não está no texto do trabalho. Se preferir, diga só a primeira.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-slide-8" data-title="Slide 8. Comparação e conclusão">
+<!-- BLOCO 4b: comparação (Rafaela) -->
+<div class="ex f0">
+<div class="head">
+<span class="tag">Slide 8</span><span class="tag who-r">Rafaela</span>
+<h2 id="comparacao-e-conclusao">Comparação, estudo de 2018 e conclusão</h2>
+<blockquote>Os dois tiram o servidor único do caminho dos dados.</blockquote>
+</div>
+<div class="body">
+<h3 id="tabela-do-slide-8-linha-a-linha">Tabela do slide 8, linha a linha</h3>
+<div class="scroll"><table>
+<tr><th>Aspecto</th><th>CephFS</th><th>BeeGFS</th><th>Como explicar</th></tr>
+<tr><td>Base</td><td>RADOS (também blocos e objetos)</td><td>Serviços sobre o sistema de arquivos local</td><td>O Ceph é um armazenamento geral com o CephFS por cima. O BeeGFS é só sistema de arquivos.</td></tr>
+<tr><td>Posição dos dados</td><td>Calculada pelo cliente (hash e CRUSH)</td><td>Padrão de faixas nos metadados</td><td>No Ceph o cliente faz a conta. No BeeGFS o cliente lê o padrão nos metadados.</td></tr>
+<tr><td>Metadados</td><td>Cluster de MDS, subárvores por carga</td><td>Um nó sorteado por pasta</td><td>O Ceph move subárvores conforme o uso. O BeeGFS fixa cada pasta num nó na criação.</td></tr>
+<tr><td>Redundância</td><td>3 cópias ou código de apagamento</td><td>Pares espelhados, desligados por padrão</td><td>O Ceph já nasce replicado. No BeeGFS é preciso ligar.</td></tr>
+</table></div>
+
+<h3 id="o-estudo-de-mills-feltus-e-ligon-2018">O estudo de Mills, Feltus e Ligon (2018)</h3>
+<p>É a única comparação direta que encontramos. Eles testaram BeeGFS, Ceph, <span class="t">GlusterFS</span> e <span class="t">OrangeFS</span> com 4 servidores, 1 cliente e a ferramenta <span class="t">XDD</span>, lendo e gravando um arquivo de cerca de 864 GB.</p>
+<ul>
+<li>O BeeGFS teve a maior vazão de leitura dos quatro.</li>
+<li>A escrita do BeeGFS foi mais rápida que a do Ceph.</li>
+<li>O Ceph teve a menor vazão nas duas operações.</li>
+</ul>
+<div class="check"><b>Limites do estudo.</b> O Ceph rodou com 1 cópia e 1 MDS, diferente do padrão de 3 cópias. As versões eram de 2015 e 2016. O teste usou 1 cliente e não mediu metadados. Por isso o resultado pode mudar em outras configurações.</div>
+<div class="ans">A conclusão do trabalho é que os dois tiram o servidor único do caminho dos dados, porque o cliente fala direto com os discos.</div>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Os dois sistemas usam a mesma ideia para ganhar escala, tirar um servidor central do caminho dos dados. Eles diferem em como o cliente descobre onde está cada pedaço e em quanta proteção vem por padrão. O Ceph calcula a posição e já replica tudo. O BeeGFS lê a posição nos metadados e foca em velocidade, com cópias opcionais. O único estudo que compara os dois, de 2018, deu vantagem ao BeeGFS, mas o Ceph rodou com uma cópia só e versões antigas, então o resultado vale para aquela configuração.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>Tabela do slide 8. Base (RADOS ou sistema de arquivos local), posição dos dados (CRUSH ou padrão de faixas guardado nos metadados), metadados (subárvores por carga ou um nó por pasta) e redundância (3 cópias ou pares espelhados, desligados por padrão).</li>
+<li>Estudo de Mills, Feltus e Ligon (2018). 4 servidores, 1 cliente e a ferramenta XDD, com um arquivo de cerca de 864 GB.</li>
+<li>O BeeGFS teve a maior leitura dos 4 sistemas e escrita acima do Ceph. O Ceph teve a menor vazão nas duas operações.</li>
+<li>Limites. Ceph com 1 cópia e 1 MDS, versões de 2015 e 2016, 1 cliente e nenhum teste de metadados.</li>
+</ul>
+</details>
+</div>
+<details class="q"><summary>Qual dos dois é melhor?</summary>
+<div class="ans">O estudo de 2018 mostrou o BeeGFS com maior leitura dos 4 sistemas e escrita acima do Ceph. Como o Ceph usou só 1 cópia e 1 MDS, com versões de 2015 e 2016 e sem teste de metadados, o resultado vale para aquela configuração.</div>
+</details>
+<details class="q"><summary>Qual a principal diferença de funcionamento?</summary>
+<div class="ans">No CephFS a posição dos dados é calculada pelo cliente com hash e CRUSH. No BeeGFS ela segue o padrão de faixas guardado nos metadados.</div>
+</details>
+<details class="q"><summary>O que é o XDD?</summary>
+<div class="ans">Uma ferramenta que mede o desempenho (benchmark) de E/S. No estudo, ela leu e gravou o arquivo de cerca de 864 GB em cada sistema.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-parte-2" data-title="Parte 2. IOZone com EXT4 e NTFS">
+<!-- BLOCO 5: Parte 2 -->
+<div class="ex f3">
+<div class="head">
+<span class="tag f3">Parte 2</span>
+<h2 id="iozone-com-ext4-e-ntfs">IOZone com EXT4 e NTFS</h2>
+<blockquote>O EXT4 gravou cerca de 4 vezes mais rápido. Nas leituras sequenciais não houve vencedor claro.</blockquote>
+</div>
+<div class="body">
+<h3 id="o-ambiente">O ambiente</h3>
+<div class="read">
+<div><b>Máquina</b> notebook com AMD Ryzen 5 5500U</div>
+<div><b>Memória</b> 6,6 GB de <span class="t">RAM</span></div>
+<div><b>Disco</b> <span class="t">SSD</span> <span class="t">NVMe</span> SSSTC CL1-4D256 de 256 GB</div>
+<div><b>Sistema</b> Ubuntu com <span class="t">kernel</span> Linux 7.0.0-43</div>
+<div><b>Ferramenta</b> IOZone 3.508</div>
+<div><b>Discos</b> dois discos virtuais de 10 GB no mesmo SSD</div>
+</div>
+
+<h3 id="como-os-discos-virtuais-foram-criados">Como os discos virtuais foram criados</h3>
+<p>O script <code>parte2/rodar_iozone.sh</code> faz tudo sozinho, com <span class="t">sudo</span>. Para cada sistema de arquivos:</p>
+<ol class="steps">
+<li><span class="t">fallocate</span> cria o arquivo-imagem de 10 GB (<code>ext4.img</code> ou <code>ntfs.img</code>).</li>
+<li><span class="t">mkfs</span> formata a imagem (<code>mkfs.ext4</code> ou <code>mkfs.ntfs</code>).</li>
+<li>A imagem é montada numa pasta. O EXT4 usa <code>mount -o loop</code>, com o dispositivo <span class="t">loop</span>. O NTFS usa o <span class="t">ntfs-3g</span>.</li>
+</ol>
+
+<h3 id="a-diferenca-entre-os-dois-caminhos">A diferença entre os dois caminhos</h3>
+<p>O EXT4 roda dentro do kernel. O ntfs-3g roda no <span class="t">espaço de usuário</span> pelo <span class="t">FUSE</span>. Veja o caminho de uma escrita em cada um.</p>
+<div class="scroll"><svg class="diag" viewBox="0 0 760 250" role="img" aria-label="Caminho de uma escrita no EXT4 e no NTFS com ntfs-3g">
+<g font-family="system-ui, sans-serif" font-size="15" fill="#1f2433">
+<rect x="10" y="20" width="740" height="80" rx="10" fill="#fff3c7" stroke="#1f2433" stroke-width="2"/>
+<text x="22" y="42" font-weight="700">Espaço de usuário</text>
+<rect x="10" y="110" width="740" height="80" rx="10" fill="#dbe9ff" stroke="#1f2433" stroke-width="2"/>
+<text x="22" y="132" font-weight="700">Kernel</text>
+<text x="22" y="222" font-weight="700">EXT4</text>
+<rect x="70" y="50" width="100" height="36" rx="8" fill="#fff" stroke="#1f2433" stroke-width="2"/><text x="120" y="73" text-anchor="middle">IOZone</text>
+<rect x="70" y="140" width="100" height="36" rx="8" fill="#fff" stroke="#1f2433" stroke-width="2"/><text x="120" y="163" text-anchor="middle">EXT4</text>
+<rect x="70" y="205" width="100" height="36" rx="8" fill="#dcf5e3" stroke="#1f2433" stroke-width="2"/><text x="120" y="228" text-anchor="middle">disco</text>
+<path d="M120 86 V138 M120 176 V203" stroke="#1f2433" stroke-width="3" marker-end="url(#seta)"/>
+<text x="330" y="232" font-weight="700">NTFS (ntfs-3g)</text>
+<rect x="300" y="50" width="100" height="36" rx="8" fill="#fff" stroke="#1f2433" stroke-width="2"/><text x="350" y="73" text-anchor="middle">IOZone</text>
+<rect x="300" y="140" width="100" height="36" rx="8" fill="#fff" stroke="#1f2433" stroke-width="2"/><text x="350" y="163" text-anchor="middle">FUSE</text>
+<rect x="470" y="50" width="110" height="36" rx="8" fill="#e9dffb" stroke="#1f2433" stroke-width="2"/><text x="525" y="73" text-anchor="middle">ntfs-3g</text>
+<rect x="470" y="140" width="110" height="36" rx="8" fill="#fff" stroke="#1f2433" stroke-width="2"/><text x="525" y="163" text-anchor="middle">kernel</text>
+<rect x="640" y="140" width="90" height="36" rx="8" fill="#dcf5e3" stroke="#1f2433" stroke-width="2"/><text x="685" y="163" text-anchor="middle">disco</text>
+<path d="M350 86 V138 M400 150 L468 80 M525 86 V138 M580 158 H638" stroke="#1f2433" stroke-width="3" fill="none" marker-end="url(#seta)"/>
+<text x="420" y="110" font-size="13">sobe</text><text x="532" y="118" font-size="13">desce</text>
+</g>
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f2433"/></marker></defs>
+</svg></div>
+
+<div class="figread"><b>Como ler o diagrama</b>
+<ol class="steps"><li>A faixa amarela de cima é o <span class="t">espaço de usuário</span>, onde rodam programas comuns. A faixa azul é o kernel.</li><li><b>EXT4, à esquerda.</b> A escrita sai do IOZone, entra no kernel, passa pelo EXT4 e chega ao disco. Ela cruza a fronteira entre as faixas uma vez.</li><li><b>NTFS, à direita.</b> A escrita sai do IOZone e entra no kernel pelo FUSE. O FUSE devolve o pedido ao ntfs-3g, que está no espaço de usuário (seta "sobe"). O ntfs-3g então chama o kernel de novo (seta "desce") para chegar ao disco. A fronteira é cruzada três vezes.</li><li>Cada travessia soma <span class="t">chamadas de sistema</span> e <span class="t">trocas de contexto</span>, que gastam tempo do processador.</li></ol>
+<p class="idea">Ideia principal. O caminho do NTFS pelo ntfs-3g é mais longo, e essa é a causa provável da escrita mais lenta.</p></div>
+
+<h3 id="os-testes-e-o-comando">Os testes e o comando</h3>
+<div class="scroll"><table>
+<tr><th>Teste</th><th>Opções</th><th>Representa</th></tr>
+<tr><td>Escrita sequencial</td><td><code>-i 0 -r 1m</code></td><td>Copiar um arquivo grande</td></tr>
+<tr><td>Leitura sequencial</td><td><code>-i 1 -r 1m</code></td><td>Leitura intensiva, como abrir um vídeo</td></tr>
+<tr><td>Escrita e leitura aleatória</td><td><code>-i 2 -r 4k</code></td><td>Um banco de dados acessando registros espalhados</td></tr>
+</table></div>
+<pre><code>iozone -e -+n -i 0 -i 1 -r 1m -s 8g -f &lt;disco&gt;/teste -R
+iozone -e -+n -i 0 -i 2 -r 4k -s 8g -f &lt;disco&gt;/teste -R</code></pre>
+<div class="scroll"><table>
+<tr><th>Opção</th><th>Significado</th></tr>
+<tr><td><code>-i 0</code>, <code>-i 1</code>, <code>-i 2</code></td><td>Testes de escrita, de leitura e de acesso aleatório. O aleatório precisa do arquivo criado pelo teste 0.</td></tr>
+<tr><td><code>-r</code></td><td>Tamanho do <span class="t">bloco</span> de cada pedido (1 MB ou 4 KB)</td></tr>
+<tr><td><code>-s 8g</code></td><td>Arquivo de teste com 8 GB</td></tr>
+<tr><td><code>-f</code></td><td>Onde fica o arquivo de teste, dentro do disco virtual</td></tr>
+<tr><td><code>-e</code></td><td>Inclui o <span class="t">fsync</span> no tempo medido</td></tr>
+<tr><td><code>-+n</code></td><td>Desliga os retestes (regravar e reler)</td></tr>
+<tr><td><code>-R</code></td><td>Gera o relatório em formato de planilha, que o script de gráficos lê</td></tr>
+</table></div>
+
+<h3 id="cuidados-para-medir-o-disco">Cuidados para medir o disco</h3>
+<ol class="steps">
+<li><b>Arquivo maior que a RAM.</b> 8 GB contra 6,6 GB de RAM, para o <span class="t">cache de páginas</span> guardar só parte do arquivo.</li>
+<li><b>Cache limpo.</b> Antes de cada execução o script grava 3 em <span class="t">drop_caches</span>, para uma repetição não aproveitar dados da anterior.</li>
+<li><b>fsync no tempo.</b> Sem o <code>-e</code>, a escrita poderia terminar com os dados ainda na RAM.</li>
+<li><b>3 repetições.</b> O resultado é a <span class="t">média</span> com o <span class="t">desvio padrão</span>.</li>
+</ol>
+
+<h3 id="resultados">Resultados</h3>
+<div class="scroll"><table>
+<tr><th>Teste</th><th>EXT4: 3 valores (MB/s)</th><th>EXT4 média ± desvio</th><th>NTFS: 3 valores (MB/s)</th><th>NTFS média ± desvio</th><th>EXT4 ÷ NTFS</th></tr>
+<tr><td>Escrita sequencial, 1 MB</td><td class="c">339, 372, 330</td><td class="c">347 ± 22</td><td class="c">86, 84, 56</td><td class="c">75 ± 17</td><td class="c hit">4,6</td></tr>
+<tr><td>Leitura sequencial, 1 MB</td><td class="c">1082, 1570, 1847</td><td class="c">1500 ± 387</td><td class="c">1789, 1785, 1807</td><td class="c">1794 ± 12</td><td class="c">0,8</td></tr>
+<tr><td>Escrita aleatória, 4 KB</td><td class="c">251, 239, 221</td><td class="c">237 ± 15</td><td class="c">67, 39, 72</td><td class="c">59 ± 18</td><td class="c hit">4,0</td></tr>
+<tr><td>Leitura aleatória, 4 KB</td><td class="c">42, 47, 46</td><td class="c">45 ± 3</td><td class="c">23, 30, 25</td><td class="c">26 ± 4</td><td class="c">1,7</td></tr>
+</table></div>
+<p>O IOZone mostra a vazão em KB/s, e o script <code>parte2/graficos.py</code> divide por 1024 para chegar aos valores em MB/s.</p>
+<figure><a href="figuras/fig5-iozone.png" title="Abrir a figura em tamanho real"><img src="figuras/fig5-iozone.png" alt="Gráfico de barras com a vazão média do EXT4 e do NTFS nos 4 testes" /></a><figcaption>Figura 1 do relatório da Parte 2. A linha preta sobre cada barra é o desvio padrão.</figcaption></figure>
+<div class="figread"><b>Como ler o gráfico</b>
+<ol class="steps"><li>O painel da esquerda traz os testes <b>sequenciais</b> com blocos de 1 MB. O da direita traz os <b>aleatórios</b> com blocos de 4 KB. As escalas são diferentes, porque o eixo da esquerda vai até 2000 MB/s e o da direita até 250 MB/s.</li><li>Azul é o EXT4 e vermelho é o NTFS. A altura da barra e o número em cima dela são a média das 3 repetições.</li><li>O tracinho preto sobre cada barra é a <b>barra de erro</b>. Ele vai da média menos o desvio padrão até a média mais o desvio. Tracinho comprido quer dizer repetições muito diferentes entre si.</li><li>Na escrita, as barras azuis são cerca de 4 vezes mais altas que as vermelhas nos dois painéis.</li><li>Na leitura sequencial, a barra de erro do EXT4 vai de cerca de 1113 a 1887 MB/s e alcança a barra do NTFS (1794). Por isso não há vencedor claro ali. A barra do NTFS quase não tem tracinho, porque variou só 12 MB/s.</li><li>A leitura aleatória tem as barras mais baixas de todo o gráfico (45 e 26 MB/s).</li></ol>
+<p class="idea">Ideia principal. O EXT4 vence com folga nas escritas. Nas leituras a diferença é menor, e na sequencial ela cabe na variação.</p></div>
+
+<h3 id="como-sai-a-media-e-o-desvio-escrita-sequ">Como sai a média e o desvio (escrita sequencial do EXT4)</h3>
+<ol class="steps">
+<li>Média dos 3 valores.<div class="calc">(339,2 + 371,9 + 329,7) ÷ 3 = 1040,8 ÷ 3 ≈ 346,9 MB/s</div></li>
+<li>Distância de cada valor até a média, ao quadrado.<div class="calc">(−7,7)² + (25,0)² + (−17,2)² ≈ 59,8 + 623,5 + 296,9 = 980,2</div></li>
+<li>Divide por n − 1 = 2 e tira a raiz.<div class="calc">√(980,2 ÷ 2) = √490,1 ≈ 22,1 MB/s</div></li>
+</ol>
+<div class="ans">A escrita sequencial do EXT4 fica em 347 ± 22 MB/s.</div>
+
+<h3 id="o-que-os-numeros-mostram">O que os números mostram</h3>
+<ul>
+<li><b>Escrita.</b> O EXT4 gravou 4,6 vezes mais rápido no teste sequencial (347 ÷ 75) e 4,0 vezes no aleatório (237 ÷ 59). A explicação provável é o caminho pelo FUSE, que soma chamadas de sistema e trocas de contexto.</li>
+<li><b>Leitura sequencial.</b> Os dois ficaram entre 1,5 e 1,8 GB/s. O EXT4 variou de 1082 a 1847 MB/s entre as repetições, então a diferença para o NTFS cabe nessa variação. O IOZone lê o arquivo logo depois de gravá-lo, e parte dele pode continuar no cache, o que pode deixar esse número acima do que o SSD entrega sozinho.</li>
+<li><b>Acesso aleatório.</b> A leitura aleatória teve a menor vazão (45 e 26 MB/s), porque cada pedido busca só 4 KB num ponto diferente do arquivo. A escrita aleatória foi mais rápida que a leitura aleatória. Uma explicação provável é que as escritas vão primeiro para o cache e o sistema as agrupa antes de gravar, enquanto cada leitura fora do cache espera o disco.</li>
+</ul>
+<div class="check"><b>Limites.</b> Uma só máquina, discos virtuais no mesmo SSD e 3 repetições. O NTFS foi medido pelo ntfs-3g no Linux, então os números valem para esse driver e podem ser diferentes no Windows.</div>
+
+<h3 id="como-reproduzir">Como reproduzir</h3>
+<pre><code>sudo bash parte2/rodar_iozone.sh          # cria os discos e roda os testes
+python parte2/graficos.py                 # calcula médias e gera o gráfico
+sudo bash parte2/rodar_iozone.sh limpar   # apaga os discos virtuais</code></pre>
+
+<div class="say"><b>O que dizer.</b>
+<p class="hl">Na Parte 2 medimos a velocidade de dois sistemas de arquivos comuns, o EXT4 do Linux e o NTFS do Windows, no mesmo notebook e no mesmo SSD. O EXT4 gravou cerca de 4 vezes mais rápido. Na leitura sequencial, a diferença ficou dentro da variação entre as repetições. A causa provável é o caminho do NTFS no Linux, que roda pelo ntfs-3g fora do kernel, e cada escrita faz um percurso mais longo.</p>
+<details class="deep"><summary>Se quiser aprofundar</summary>
+<ul>
+<li>Ambiente. IOZone 3.508, notebook com 6,6 GB de RAM e SSD NVMe, dois discos virtuais de 10 GB.</li>
+<li>Cuidados. Arquivo de 8 GB (maior que a RAM), cache limpo antes de cada execução, fsync (pedido que força a gravação no disco) dentro do tempo e 3 repetições.</li>
+<li>Escrita sequencial, 347 contra 75 MB/s (4,6 vezes). Escrita aleatória, 237 contra 59 MB/s (4,0 vezes). Leitura aleatória, 45 contra 26 MB/s (1,7 vez).</li>
+<li>Leitura sequencial, 1500 ± 387 contra 1794 ± 12 MB/s. O desvio do EXT4 é grande, então não há vencedor claro.</li>
+</ul>
+</details>
+</div>
+
+<details class="q"><summary>Por que o arquivo tem 8 GB?</summary>
+<div class="ans">É maior que os 6,6 GB de RAM, então o cache de páginas guarda só parte dele e o teste mede mais o disco.</div>
+</details>
+<details class="q"><summary>O que fazem a opção -e e o drop_caches?</summary>
+<div class="ans"><code>-e</code> inclui no tempo o fsync, que força a gravação no disco. <code>drop_caches</code> esvazia o cache antes de cada execução, para uma repetição não aproveitar dados da anterior.</div>
+</details>
+<details class="q"><summary>Por que o NTFS grava tão mais devagar?</summary>
+<div class="ans">Causa provável. No ntfs-3g, cada escrita entra no kernel, sobe até o processo ntfs-3g em espaço de usuário e volta ao kernel para chegar ao disco. Isso soma chamadas de sistema e trocas de contexto. No EXT4 o pedido fica dentro do kernel.</div>
+<div class="check"><b>Cuidado.</b> Diga "provável". O teste mostra a diferença, e as trocas de contexto ficaram sem medição.</div>
+</details>
+<details class="q"><summary>Como a leitura sequencial passou de 1,5 GB/s?</summary>
+<div class="ans">O IOZone lê o arquivo logo depois de gravá-lo, e parte dele pode continuar no cache. O EXT4 variou de 1082 a 1847 MB/s, então a diferença para o NTFS cabe nessa variação.</div>
+</details>
+<details class="q"><summary>Por que a escrita aleatória foi mais rápida que a leitura aleatória?</summary>
+<div class="ans">Explicação provável. As escritas vão primeiro para o cache e o sistema as agrupa antes de gravar. Cada leitura fora do cache espera o disco, e cada pedido busca só 4 KB.</div>
+</details>
+<details class="q"><summary>O enunciado diz "NÃO VALE NTFS, EXT4". Por que usaram?</summary>
+<div class="ans">Essa lista vale para a escolha do SAD da Parte 1. Na Parte 2 o enunciado dá NTFS, FAT, EXT4 e EXT3 como exemplos de sistemas para avaliar.</div>
+</details>
+<details class="q"><summary>Por que não testaram CephFS e BeeGFS no IOZone?</summary>
+<div class="ans">O enunciado da Parte 2 pede dois sistemas de arquivos e dá EXT4 e NTFS como exemplo. CephFS e BeeGFS precisam de vários servidores na rede, e o teste rodou num só notebook.</div>
+</details>
+<details class="q"><summary>Por que só 3 repetições?</summary>
+<div class="ans">É o mínimo para calcular média e desvio com algum sentido, e cada rodada grava e lê 8 GB por teste. Com mais repetições o desvio ficaria mais confiável.</div>
+<div class="check"><b>Cuidado.</b> A justificativa do tempo é nossa. O relatório só registra as 3 repetições como limite.</div>
+</details>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-numeros" data-title="Números para lembrar">
+<h2 id="numeros-para-lembrar">Números para lembrar</h2>
+<div class="scroll"><table>
+<tr><th>Número</th><th>O que é</th></tr>
+<tr><td class="c">3 e 2</td><td>Cópias padrão do Ceph (size) e mínimo para aceitar escrita (min_size)</td></tr>
+<tr><td class="c">K + M = 5, M = 2</td><td>Exemplo de código de apagamento da documentação do Ceph</td></tr>
+<tr><td class="c">58 MB/s, 24 OSDs</td><td>Vazão por OSD e ponto de saturação do switch no protótipo de 2006</td></tr>
+<tr><td class="c">13 e 33 ms</td><td>Escrita de 1 MB no protótipo, com 1 e com 3 cópias</td></tr>
+<tr><td class="c">5</td><td>Serviços do BeeGFS</td></tr>
+<tr><td class="c">4 alvos, 1 MiB</td><td>Exemplo de faixas do BeeGFS, faixa 5 volta ao alvo 1</td></tr>
+<tr><td class="c">4, 1, 864 GB</td><td>Servidores, cliente e tamanho do arquivo no estudo de 2018</td></tr>
+<tr><td class="c">8 GB e 6,6 GB</td><td>Arquivo do IOZone e RAM do notebook</td></tr>
+<tr><td class="c">4,6 e 4,0</td><td>Quantas vezes o EXT4 gravou mais rápido que o NTFS (sequencial e aleatória)</td></tr>
+</table></div>
+</section>
+
+<section class="page" id="p-evitar" data-title="O que evitar dizer">
+<h2 id="o-que-evitar-dizer">O que evitar dizer</h2>
+<div class="check">
+<ul class="traps">
+<li>"O BeeGFS é melhor que o Ceph." O único estudo tem Ceph com 1 cópia e versões antigas.</li>
+<li>"O Ceph faz 58 MB/s." Esse é o número do protótipo de 2006.</li>
+<li>"O NTFS é lento." A medida vale para o ntfs-3g no Linux.</li>
+<li>"O NTFS lê mais rápido." Na leitura sequencial a diferença cabe na variação do EXT4.</li>
+<li>"O FUSE causou a lentidão" como fato. Diga que é a causa provável.</li>
+<li>"O Ceph usa erasure coding." Ele pode usar, e o padrão é 3 cópias.</li>
+<li>"O BeeGFS replica os dados." Só com o espelhamento em pares ligado.</li>
+</ul>
+</div>
+</section>
+
+<section class="page" id="p-glossario" data-title="Glossário">
+<h2 id="glossario-completo">Glossário completo</h2>
+<p>Todos os termos sublinhados da página, em ordem alfabética.</p>
+<div class="card"><dl class="glos" id="glos"></dl></div>
+</section>
+
+</div>
+
+<a class="totop" href="#p-home" aria-label="Voltar ao sumário">↑ Sumário</a>
+<div id="tip" role="tooltip" hidden></div>
+<script>
+// Definições mostradas ao passar o mouse e listadas no glossário. Chave = texto do termo em minúsculas.
+const G = {
+  "disco": ["Disco", "Dispositivo que guarda dados mesmo sem energia, como HD, SSD ou pendrive. O sistema de arquivos o vê como uma fila de blocos numerados."],
+  "bloco do disco": ["Bloco do disco", "Menor pedaço do disco que o sistema de arquivos reserva para um arquivo. No EXT4 costuma ter 4 KiB."],
+  "arquivo": ["Arquivo", "Sequência de bytes com um nome, como praia.jpg."],
+  "pasta": ["Pasta (diretório)", "Lista de nomes que leva a arquivos e a outras pastas. No EXT4, liga cada nome ao número do inode."],
+  "montar": ["Montar", "Ligar um sistema de arquivos a uma pasta, para os programas o usarem como uma pasta comum."],
+  "rede": ["Rede", "Ligação entre computadores, por cabo ou sem fio, que permite trocar dados."],
+  "sad": ["SAD (sistema de arquivos distribuído)", "Junta os discos de várias máquinas da rede e mostra aos clientes um único sistema de arquivos."],
+  "sistema de arquivos": ["Sistema de arquivos", "Parte do sistema operacional que organiza os bytes de um disco em arquivos e pastas e anota onde cada um está. Ex.: EXT4 no Linux, NTFS no Windows."],
+  "servidores": ["Servidor", "Máquina que oferece um serviço pela rede, como guardar dados ou responder onde eles estão."],
+  "clientes": ["Cliente", "Máquina ou programa que usa o sistema de arquivos para ler e gravar."],
+  "metadados": ["Metadados", "Dados sobre o arquivo, como nome, pasta, tamanho, dono e a posição do conteúdo nos discos."],
+  "cache": ["Cache (cópia rápida na memória)", "Cópia guardada perto de quem usa, como na memória do cliente, para evitar buscar de novo no disco ou na rede."],
+  "coerência": ["Coerência de cache", "Garantia de que todas as cópias em cache mostram o valor mais novo. Se A grava, B deixa de ler a versão velha."],
+  "delayed write": ["Escrita atrasada (delayed write)", "O cliente junta escritas no cache e envia depois. É mais rápido, mas pode perder dados se a máquina cair antes do envio."],
+  "write-through": ["Escrita imediata (write-through)", "Cada escrita vai para o cache e para o servidor na hora. É mais lento, mas o servidor fica sempre atualizado."],
+  "journal": ["Journal (diário de alterações)", "Diário onde o sistema anota a alteração antes de aplicá-la. Depois de uma queda, ele relê o diário e termina ou desfaz o que ficou pela metade."],
+  "replicação": ["Replicação", "Guardar mais de uma cópia do mesmo dado em discos diferentes, para continuar funcionando se um falhar."],
+  "e/s": ["E/S (entrada e saída)", "Toda leitura ou escrita de dados em disco, rede ou outro dispositivo. Em inglês, I/O."],
+  "ceph": ["Ceph", "Sistema de armazenamento distribuído de código aberto (Weil et al., 2006). Junta os discos de muitas máquinas e oferece três formas de uso sobre a mesma base, o RADOS. São elas o disco virtual (RBD), os objetos pela web (RGW) e os arquivos (CephFS)."],
+  "cephfs": ["CephFS", "A parte do Ceph que mostra os dados como pastas e arquivos, no padrão POSIX. Por baixo, cada arquivo vira objetos guardados no RADOS. Ex.: com ele montado em /mnt/ceph, um ls funciona como numa pasta comum."],
+  "rados": ["RADOS (Reliable Autonomic Distributed Object Store, armazenamento distribuído de objetos, confiável e autônomo)", "Base do Ceph. Guarda objetos espalhados pelos OSDs e cuida sozinha de réplicas e recuperação."],
+  "rbd": ["RBD (RADOS Block Device, disco virtual em blocos sobre o RADOS)", "Disco virtual guardado no RADOS, usado por exemplo por máquinas virtuais."],
+  "rgw": ["RGW (RADOS Gateway, porta de entrada web do RADOS)", "Acesso aos objetos do RADOS pela web, por HTTP."],
+  "objetos": ["Objeto", "Bloco de dados com nome único guardado no RADOS. O CephFS corta cada arquivo em objetos."],
+  "posix": ["POSIX (Portable Operating System Interface, interface portátil de sistema operacional)", "Padrão de chamadas de arquivo do Unix, como open, read, write e close. Um sistema POSIX roda programas comuns sem mudança."],
+  "cluster": ["Cluster (grupo de máquinas)", "Conjunto de máquinas ligadas em rede que trabalham como um sistema só."],
+  "daemons": ["Daemon (serviço em segundo plano)", "Programa que roda em segundo plano, sem janela, prestando um serviço."],
+  "mon": ["MON (monitor)", "Serviço do Ceph que guarda o mapa do cluster, sabe quais OSDs estão ativos e entrega o mapa aos clientes."],
+  "mapa do cluster": ["Mapa do cluster", "Descrição dos OSDs, pools e regras do CRUSH. Com ele o cliente calcula onde estão os dados."],
+  "osd": ["OSD (object storage daemon, serviço que guarda objetos num disco)", "Programa do Ceph que cuida de um disco e lê, grava e replica os objetos guardados nele."],
+  "mds": ["MDS (metadata server, servidor de metadados)", "Servidor de metadados do CephFS. Guarda nomes e pastas e entrega aos clientes as permissões sobre cada arquivo (capabilities)."],
+  "mgr": ["MGR (manager, gerenciador)", "Serviço do Ceph que concentra monitoramento, métricas e módulos extras."],
+  "pools": ["Pool (conjunto de armazenamento)", "Divisão lógica do RADOS com regras próprias, como o número de cópias. O CephFS usa um pool para dados e outro para metadados."],
+  "inode": ["Inode (nó de índice)", "Estrutura com os metadados de um arquivo, identificada por um número. No CephFS esse número entra no nome dos objetos."],
+  "hash": ["Hash (conta de espalhamento)", "Função que transforma um nome num número de forma fixa. O mesmo nome sempre dá o mesmo número."],
+  "pg": ["PG (placement group, grupo de posicionamento)", "Grupo de posicionamento. Conjunto de objetos que vão juntos para os mesmos OSDs."],
+  "crush": ["CRUSH (Controlled Replication Under Scalable Hashing, replicação controlada por espalhamento escalável)", "Algoritmo do Ceph que recebe um PG e o mapa do cluster e devolve a lista ordenada de OSDs que guardam as cópias."],
+  "osd primário": ["OSD primário", "O primeiro OSD da lista do CRUSH. Recebe a escrita do cliente e repassa às outras cópias."],
+  "capabilities": ["Permissões do cliente (capabilities)", "Permissões que o MDS dá a cada cliente sobre um arquivo, como ler, usar cache, gravar e usar buffer."],
+  "buffer": ["Buffer (área de espera na memória)", "Área de memória que guarda dados de passagem antes de enviá-los. Ex.: juntar dez escritas pequenas e mandar uma grande."],
+  "revoga": ["Revogar", "Retirar uma permissão que já tinha sido dada."],
+  "stateful": ["Servidor com estado (stateful)", "Servidor que guarda informações sobre os clientes entre um pedido e outro, como quem abriu cada arquivo. O oposto é o servidor sem estado (stateless)."],
+  "size": ["size (número de cópias)", "Número de cópias de cada objeto num pool replicado do Ceph. O padrão é 3."],
+  "min_size": ["min_size (mínimo de cópias)", "Mínimo de cópias disponíveis para o pool aceitar escrita. A documentação recomenda 2."],
+  "ack": ["Recebido (ack)", "Aviso do OSD primário de que todas as cópias aplicaram a escrita na memória."],
+  "commit": ["Gravado (commit)", "Aviso do OSD primário de que a escrita está gravada em disco em todas as cópias."],
+  "down": ["Fora do ar (down)", "Estado de um OSD que parou de responder."],
+  "out": ["Fora do cluster (out)", "Estado de um OSD retirado da distribuição de dados. O CRUSH passa a usar outros OSDs no lugar dele."],
+  "erasure coding": ["Código de apagamento (erasure coding)", "Redundância que divide o objeto em K pedaços de dados e calcula M pedaços de paridade. Gasta menos espaço que cópias inteiras."],
+  "paridade": ["Paridade", "Dado extra calculado a partir dos outros pedaços, que permite reconstruir um pedaço perdido."],
+  "banda": ["Banda", "Capacidade máxima de transferência de um disco ou de uma rede, em MB/s."],
+  "vazão": ["Vazão", "Quantidade de dados lida ou gravada por segundo, em MB/s."],
+  "switch": ["Switch (comutador de rede)", "Aparelho de rede que liga as máquinas do cluster. Quando a banda dele acaba, mais discos param de aumentar a vazão."],
+  "beegfs": ["BeeGFS", "Sistema de arquivos paralelo para HPC. Corta cada arquivo em faixas e as espalha por vários servidores, para o cliente ler e gravar em todos ao mesmo tempo."],
+  "sistema de arquivos paralelo": ["Sistema de arquivos paralelo", "SAD em que um mesmo arquivo é lido e gravado em vários servidores ao mesmo tempo."],
+  "hpc": ["HPC (high-performance computing, computação de alto desempenho)", "Computação de alto desempenho, com muitas máquinas trabalhando juntas, como em simulações científicas."],
+  "tcp": ["TCP (Transmission Control Protocol, protocolo de controle de transmissão)", "Protocolo de rede comum da internet, que entrega os dados em ordem e reenvia o que se perde."],
+  "infiniband": ["InfiniBand", "Rede de alta velocidade e baixa latência usada em clusters de HPC."],
+  "alvos": ["Alvo (target)", "Área de disco de um servidor de armazenamento do BeeGFS onde as faixas ficam guardadas."],
+  "módulo do kernel": ["Módulo do kernel", "Código carregado dentro do kernel Linux. Por ser um módulo, o cliente do BeeGFS faz o sistema aparecer como uma pasta comum."],
+  "ponto de montagem": ["Ponto de montagem", "Pasta onde um sistema de arquivos aparece para os programas. Ex.: /mnt/beegfs."],
+  "faixas": ["Faixa (chunk)", "Pedaço de tamanho fixo de um arquivo, como 1 MiB, guardado num alvo."],
+  "striping": ["Divisão em faixas (striping)", "Cortar o arquivo em faixas e distribuí-las em rodízio por vários discos, para ler e gravar em paralelo."],
+  "raid0": ["RAID0 (faixas sem cópia)", "Padrão de faixas sem cópia, com faixas em rodízio pelos discos. Ganha velocidade, e a perda de um disco perde o arquivo. RAID = Redundant Array of Independent Disks."],
+  "mib": ["MiB (mebibyte)", "2²⁰ = 1.048.576 bytes. Um pouco mais que 1 MB, que tem 1.000.000 bytes."],
+  "buddy mirroring": ["Espelhamento em pares (buddy mirroring)", "Espelhamento em pares do BeeGFS. O que é gravado no primário do par é copiado no parceiro antes de a operação terminar."],
+  "buddy group": ["Par espelhado (buddy group)", "Par de alvos, ou de servidores de metadados, que guardam cópias um do outro."],
+  "backup": ["Backup (cópia de segurança)", "Cópia de segurança guardada à parte, que permite voltar a uma versão antiga, por exemplo depois de apagar um arquivo por engano."],
+  "glusterfs": ["GlusterFS", "Outro SAD de código aberto, um dos quatro comparados no estudo de 2018."],
+  "orangefs": ["OrangeFS", "Outro sistema de arquivos paralelo de código aberto, um dos quatro comparados no estudo de 2018."],
+  "xdd": ["XDD", "Ferramenta de benchmark de E/S usada por Mills, Feltus e Ligon (2018)."],
+  "iozone": ["IOZone", "Ferramenta de benchmark de sistema de arquivos. Grava e lê um arquivo de teste de vários jeitos e mostra a vazão de cada operação."],
+  "ext4": ["EXT4 (fourth extended file system, quarto sistema de arquivos estendido)", "Sistema de arquivos padrão de muitas distribuições Linux, com driver dentro do kernel e journal."],
+  "ntfs": ["NTFS (New Technology File System, sistema de arquivos do Windows)", "Sistema de arquivos padrão do Windows. No Linux do teste, foi montado pelo ntfs-3g."],
+  "ntfs-3g": ["ntfs-3g", "Driver de NTFS para Linux que roda como processo comum, fora do kernel, usando o FUSE. Versão usada: 2022.10.3."],
+  "fuse": ["FUSE (Filesystem in Userspace, sistema de arquivos no espaço de usuário)", "Mecanismo do Linux que deixa um programa comum implementar um sistema de arquivos. O kernel repassa cada pedido a esse programa."],
+  "espaço de usuário": ["Espaço de usuário", "Área onde rodam os programas comuns, sem acesso direto ao hardware. O oposto é o espaço do kernel."],
+  "kernel": ["Kernel (núcleo do sistema)", "Núcleo do sistema operacional, a parte com acesso total ao hardware."],
+  "chamadas de sistema": ["Chamada de sistema", "Pedido de um programa ao kernel, como read() ou write()."],
+  "trocas de contexto": ["Troca de contexto", "O processador pausa um processo e passa a rodar outro, salvando e carregando o estado de cada um. Cada troca gasta tempo."],
+  "disco virtual": ["Disco virtual", "Arquivo comum (arquivo-imagem) que o sistema usa como se fosse um disco. No teste, ext4.img e ntfs.img, com 10 GB cada."],
+  "loop": ["Dispositivo loop", "Recurso do Linux que faz um arquivo-imagem funcionar como disco. Usado no mount -o loop."],
+  "fallocate": ["fallocate", "Comando que reserva de uma vez o espaço de um arquivo. Criou as imagens de 10 GB."],
+  "mkfs": ["mkfs", "Comando que formata um disco, ou uma imagem, com um sistema de arquivos."],
+  "sudo": ["sudo", "Roda um comando como administrador. Necessário para montar discos e limpar o cache."],
+  "ssd": ["SSD (solid state drive, disco de estado sólido)", "Disco de memória flash, sem partes móveis."],
+  "nvme": ["NVMe (Non-Volatile Memory Express, memória não volátil expressa)", "Padrão que liga o SSD direto ao barramento PCIe do computador, mais rápido que o antigo SATA."],
+  "ram": ["RAM (Random Access Memory, memória de acesso aleatório)", "Memória principal do computador, rápida e apagada ao desligar. O notebook do teste tem 6,6 GB."],
+  "cache de páginas": ["Cache de páginas", "Parte da RAM onde o Linux guarda pedaços de arquivos usados há pouco. Uma leitura que acha o dado ali nem chega ao disco."],
+  "fsync": ["fsync", "Chamada de sistema que força a gravação no disco dos dados que ainda estão no cache."],
+  "drop_caches": ["drop_caches", "Arquivo /proc/sys/vm/drop_caches. Gravar 3 nele esvazia o cache de páginas e os caches de pastas e inodes."],
+  "sequencial": ["Acesso sequencial", "Ler ou gravar em ordem, do começo ao fim do arquivo. Ex.: copiar um vídeo."],
+  "aleatória": ["Acesso aleatório", "Ler ou gravar em posições sorteadas do arquivo. Ex.: um banco de dados buscando registros espalhados."],
+  "bloco": ["Bloco (record)", "Tamanho de cada pedido de leitura ou escrita do IOZone. No teste, 1 MB nos sequenciais e 4 KB nos aleatórios."],
+  "média": ["Média", "Soma dos valores dividida pela quantidade. Com 3 repetições, soma as 3 e divide por 3."],
+  "desvio padrão": ["Desvio padrão", "Mede o quanto os valores se afastam da média. Valor pequeno quer dizer repetições parecidas."]
+};
+// Termos escritos de outro jeito no texto que apontam para a mesma definição.
+const ALIAS = { "osds": "osd", "objeto": "objetos", "sads": "sad", "pgs": "pg" };
+
+// Marca toda ocorrência de sigla no texto, para a definição aparecer em qualquer ponto da página.
+const SIGLAS = /(?<![\w\/.])(SADs?|RADOS|RBD|RGW|POSIX|MON|OSDs?|MDS|MGR|PGs?|CRUSH|HPC|TCP|RAID0|MiB|XDD|EXT4|NTFS|FUSE|SSD|NVMe|RAM|E\/S)(?![\w\/])/g;
+const PULAR = "code, pre, script, style, a, svg, h1, h2, h3, .t, .tag, .toc, #tip, #glos, summary";
+(function marcarSiglas() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const nos = [];
+  while (w.nextNode()) {
+    const n = w.currentNode;
+    if (n.parentElement.closest(PULAR)) continue;
+    SIGLAS.lastIndex = 0;
+    if (SIGLAS.test(n.nodeValue)) nos.push(n);
+  }
+  nos.forEach(function (n) {
+    const frag = document.createDocumentFragment();
+    let i = 0;
+    n.nodeValue.replace(SIGLAS, function (m, _g, pos) {
+      frag.append(n.nodeValue.slice(i, pos));
+      const sp = document.createElement("span");
+      sp.className = "t";
+      sp.textContent = m;
+      frag.append(sp);
+      i = pos + m.length;
+    });
+    frag.append(n.nodeValue.slice(i));
+    n.replaceWith(frag);
+  });
+})();
+
+const tip = document.getElementById("tip");
+function key(el) { const k = (el.dataset.k || el.textContent).trim().toLowerCase(); return ALIAS[k] || k; }
+function show(el) {
+  const g = G[key(el)];
+  if (!g) return;
+  tip.innerHTML = "<b>" + g[0] + "</b>" + g[1];
+  tip.hidden = false;
+  const r = el.getBoundingClientRect();
+  const x = Math.max(8, Math.min(r.left, innerWidth - tip.offsetWidth - 8));
+  let y = r.bottom + 8;
+  if (y + tip.offsetHeight > innerHeight - 8) y = r.top - tip.offsetHeight - 8;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+function hide() { tip.hidden = true; }
+document.querySelectorAll(".t").forEach(function (el) {
+  el.tabIndex = 0;
+  el.setAttribute("aria-describedby", "tip");
+  if (!G[key(el)]) console.warn("Termo sem definição:", el.textContent);
+});
+document.addEventListener("mouseover", function (e) { const el = e.target.closest(".t"); if (el) show(el); });
+document.addEventListener("mouseout", function (e) { if (e.target.closest(".t")) hide(); });
+document.addEventListener("focusin", function (e) { const el = e.target.closest(".t"); if (el) show(el); });
+document.addEventListener("focusout", hide);
+addEventListener("scroll", hide, { passive: true });
+
+// Mostra uma página por vez. O endereço depois do # escolhe a página ou um ponto dentro dela.
+const PAGES = [...document.querySelectorAll(".page")];
+const TITULO = document.title;
+PAGES.slice(1).forEach(function (pg, i) {
+  const ant = PAGES[i], prox = PAGES[i + 2];
+  const nav = document.createElement("nav");
+  nav.className = "pager";
+  nav.innerHTML =
+    (i > 0 ? '<a href="#' + ant.id + '"><small>Anterior</small>' + ant.dataset.title + "</a>" : '<a href="#p-home"><small>Voltar</small>Sumário</a>') +
+    (prox ? '<a class="next" href="#' + prox.id + '"><small>Próxima</small>' + prox.dataset.title + "</a>" : '<a class="next" href="#p-home"><small>Fim</small>Sumário</a>');
+  pg.append(nav);
+  const top = document.createElement("a");
+  top.className = "crumb"; top.href = "#p-home"; top.textContent = "← Sumário";
+  pg.prepend(top);
+});
+function rota() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const alvo = id && document.getElementById(id);
+  const pg = (alvo && alvo.closest(".page")) || PAGES[0];
+  PAGES.forEach(function (p) { p.hidden = p !== pg; });
+  document.title = pg === PAGES[0] ? TITULO : pg.dataset.title + " | Trabalho 3 de SO";
+  const inicio = !alvo || alvo === pg || alvo === pg.querySelector("h2") || pg === PAGES[0];
+  if (inicio) scrollTo(0, 0); else alvo.scrollIntoView();
+  hide();
+}
+addEventListener("hashchange", rota);
+rota();
+
+// Glossário em ordem alfabética, montado a partir das mesmas definições.
+const glos = document.getElementById("glos");
+Object.values(G).sort(function (a, b) { return a[0].localeCompare(b[0], "pt-BR"); }).forEach(function (g) {
+  const dt = document.createElement("dt"); dt.textContent = g[0];
+  const dd = document.createElement("dd"); dd.textContent = g[1];
+  glos.append(dt, dd);
+});
+</script>
+</body>
+</html>
